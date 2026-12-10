@@ -3,6 +3,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import urlsplit
@@ -208,6 +209,9 @@ def build(directory):
     template = (ROOT / "site" / "index.html").read_text(encoding="utf-8")
     embedded = json.dumps(board, ensure_ascii=False).replace("<", "\\u003c")
     directory.mkdir(parents=True, exist_ok=True)
+    assets_src = ROOT / "site" / "assets"
+    if assets_src.is_dir():
+        shutil.copytree(assets_src, directory / "assets", dirs_exist_ok=True)
     (directory / "index.html").write_text(template.replace("__BOARD_DATA__", embedded), encoding="utf-8")
 
 
