@@ -117,12 +117,32 @@
     .story-controls {
       display: flex;
       align-items: center;
-      flex: 1 1 360px;
-      gap: 10px;
+      flex: 1 1 420px;
+      flex-wrap: wrap;
+      gap: 8px 10px;
       min-width: 0;
     }
     .story-controls label { color: var(--muted); white-space: nowrap; }
-    #story-picker { width: 100%; min-width: 0; max-width: 640px; text-overflow: ellipsis; }
+    #show-picker { width: auto; max-width: 240px; }
+    #story-picker { flex: 1 1 260px; width: 100%; min-width: 0; max-width: 560px; text-overflow: ellipsis; }
+    .case-canon {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .canon-cast { display: inline-flex; flex-wrap: wrap; gap: 5px; }
+    .canon-pill {
+      padding: 1px 8px;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--ink);
+      font-size: 12px;
+    }
     .story-links { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; font-size: 12px; color: var(--muted); }
     .run-pill {
       display: inline-flex;
@@ -523,6 +543,11 @@
   <main class="frame">
     <div class="story-bar">
       <div class="story-controls">
+        <label class="label" for="show-picker">Show</label>
+        <select id="show-picker" hidden>
+          <option value="all">All stories</option>
+          <option value="other">Other / Archive</option>
+        </select>
         <label class="label" for="story-picker">Story</label>
         <select id="story-picker">
           <option value="imported" hidden>Imported story</option>
@@ -537,6 +562,10 @@
 
     <section class="case" aria-labelledby="case-title">
       <h2 id="case-title"></h2>
+      <div class="case-canon" id="case-canon" hidden>
+        <span id="case-episode"></span>
+        <span class="canon-cast" id="case-cast"></span>
+      </div>
       <p class="case-context" id="case-context"></p>
     </section>
 
@@ -1542,8 +1571,82 @@
     for (const button of filters) {
       button.addEventListener('click', () => applyFilter(button));
     }
+    const showPicker = document.querySelector('#show-picker');
+    const caseCanon = document.querySelector('#case-canon');
+    const caseEpisode = document.querySelector('#case-episode');
+    const caseCast = document.querySelector('#case-cast');
+    const runToCanon = new Map();
+    const showRuns = new Map();
+    for (const show of board.shows ?? []) {
+      const castMap = new Map((show.cast ?? []).map(member => [member.id, member.name]));
+      const keys = new Set();
+      for (const season of show.seasons ?? []) {
+        for (const episode of season.episodes ?? []) {
+          for (const moment of episode.moments ?? []) {
+            for (const runId of moment.run_ids ?? []) {
+              const runKey = 'run-' + runId;
+              keys.add(runKey);
+              runToCanon.set(runKey, {
+                showTitle: show.title,
+                network: show.network,
+                season: season.season,
+                episode: episode.episode,
+                episodeTitle: episode.title,
+                airDate: episode.air_date,
+                momentTitle: moment.title,
+                castNames: (moment.cast_ids ?? []).map(id => castMap.get(id)).filter(Boolean),
+              });
+            }
+          }
+        }
+      }
+      showRuns.set(show.show_id, keys);
+      showPicker.insertBefore(new Option(show.title, show.show_id), showPicker.querySelector('[value="other"]'));
+    }
+    showPicker.hidden = !showRuns.size;
+
+    function showCanon(key) {
+      const canon = runToCanon.get(key);
+      caseCanon.hidden = !canon;
+      if (!canon) return;
+      const ep = 'S' + String(canon.season).padStart(2, '0') + ' E' + String(canon.episode).padStart(2, '0');
+      caseEpisode.textContent = [canon.showTitle, canon.network, ep, canon.episodeTitle, canon.airDate].filter(Boolean).join(' · ');
+      caseCast.replaceChildren(...canon.castNames.map(name => {
+        const pill = document.createElement('span');
+        pill.className = 'canon-pill';
+        pill.textContent = name;
+        return pill;
+      }));
+    }
+
+    function applyShowFilter() {
+      const selected = showPicker.value;
+      const allowed = showRuns.get(selected);
+      for (const group of picker.querySelectorAll('optgroup')) {
+        let visibleInGroup = 0;
+        for (const option of group.children) {
+          const matches = selected === 'all'
+            || (selected === 'other' ? !runToCanon.has(option.value) : Boolean(allowed?.has(option.value)));
+          option.hidden = !matches;
+          if (matches) visibleInGroup += 1;
+        }
+        group.hidden = visibleInGroup === 0;
+      }
+      const currentOption = picker.selectedOptions[0];
+      if (!currentOption || currentOption.hidden) {
+        const firstVisible = [...picker.querySelectorAll('optgroup option')].find(opt => !opt.hidden);
+        if (firstVisible) {
+          picker.value = firstVisible.value;
+          picker.dispatchEvent(new Event('change'));
+        }
+      }
+    }
+
+    showPicker.addEventListener('change', applyShowFilter);
+
     picker.addEventListener('change', () => {
       const key = picker.value;
+      showCanon(key);
       if (Object.hasOwn(board.comparisons, key)) {
         showComparison(board.comparisons[key]);
         showReview(null, key);
@@ -1582,6 +1685,7 @@
       importedOption.hidden = false;
       picker.value = 'imported';
       renderStory(story);
+      showCanon('imported');
       showReview(null, 'imported');
       showRunRecord('imported');
       showEditorial('imported');

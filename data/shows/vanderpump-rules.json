@@ -1,0 +1,31 @@
+{
+  "show_id": "vanderpump-rules",
+  "title": "Vanderpump Rules",
+  "network": "Bravo",
+  "cast": [
+    { "id": "ariana-madix", "name": "Ariana Madix" },
+    { "id": "tom-sandoval", "name": "Tom Sandoval" },
+    { "id": "raquel-leviss", "name": "Raquel Leviss" }
+  ],
+  "seasons": [
+    {
+      "season": 10,
+      "episodes": [
+        {
+          "episode": 15,
+          "title": "#Scandoval",
+          "air_date": "2023-05-17",
+          "moments": [
+            {
+              "moment_id": "s10e15-confrontation",
+              "title": "Living room confrontation & reunion timeline",
+              "cast_ids": ["ariana-madix", "tom-sandoval", "raquel-leviss"],
+              "run_ids": ["48671122165"],
+              "tags": ["finale", "timeline-dispute", "reunion-revision"]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

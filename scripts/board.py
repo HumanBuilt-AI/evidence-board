@@ -12,6 +12,7 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 RUNS = DATA / "runs"
+SHOWS = DATA / "shows"
 LABELS = ["Shown on air", "Attributed account", "Unresolved"]
 INSTRUCTIONS = """Write concise evidence cards for the requested televised incident. Include what
 aired, what key participants said, and what the available sources leave unresolved, when relevant.
@@ -202,6 +203,17 @@ def build(directory):
                 if revision.is_file():
                     board["editorialRevisions"][key] = load(revision)
         board["latest"] = key
+    board["shows"] = []
+    if SHOWS.is_dir():
+        for show_path in sorted(SHOWS.glob("*.json")):
+            show = load(show_path)
+            for season in show.get("seasons", []):
+                for episode in season.get("episodes", []):
+                    for moment in episode.get("moments", []):
+                        for run_id in moment.get("run_ids", []):
+                            if f"run-{run_id}" not in board["stories"]:
+                                raise ValueError(f"Show {show['show_id']} references missing story run {run_id}.")
+            board["shows"].append(show)
     repository = os.environ.get("GITHUB_REPOSITORY", "")
     if re.fullmatch(r"[\w.-]+/[\w.-]+", repository):
         board["repositoryUrl"] = f"https://github.com/{repository}"
