@@ -12,11 +12,15 @@ The workflow commits records to `main` using the workflow token, so the reposito
 
 ## Run an experiment
 
-On the live board, select **Run research** and then **Run workflow → experiment** in GitHub. The workflow sends both Bake Off requests with the same prompt, topic, and model. The first request gets the BBC packet. The second gets the identical packet plus the Guardian's firsthand interview with Iain. Both requests use the supplied evidence exclusively. The source packets are labeled paraphrases and linked to the original reporting. Model responses can vary between identical requests, so repeat the experiment before treating a difference as a stable effect.
+On the live board, select **New run** and then **Run workflow → experiment** in GitHub. The workflow sends both Bake Off requests with the same prompt, topic, and model. The first request gets the BBC packet. The second gets the identical packet plus the Guardian's firsthand interview with Iain. Both requests use the supplied evidence exclusively. The source packets are labeled paraphrases and linked to the original reporting. Model responses can vary between identical requests, so repeat the experiment before treating a difference as a stable effect.
 
 The workflow saves both responses and refreshes the site. Compare the timing and elimination claims in the two columns. Each completed comparison remains available in the story picker.
 
 Use **Run workflow → story** for a new incident. The agent searches the web. Every new card has an evidence label and source links returned by the search. Each source has two fields, **Supports** and **Doesn’t establish**, to review beside the link. Older runs still display their original source notes. Each research run involves OpenAI API usage.
+
+## Review a run
+
+Choose a saved story from the board. Its Review panel groups cited articles by the statements or records they trace back to. Unverified origins are counted separately. The researcher supplies source traces. The reviewer chooses the verdict, which is saved per run in the current browser. After launching a topic from **New run**, open the board again or use **Latest result** to view the latest published run.
 
 ## Preview locally
 
