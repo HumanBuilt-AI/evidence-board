@@ -88,6 +88,30 @@
     }
     .masthead-inner { justify-content: space-between; gap: 10px 20px; padding-block: 12px; }
     .masthead h1 { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: -.025em; }
+    .board-identity { display: flex; align-items: center; gap: 9px 15px; flex-wrap: wrap; }
+    .avatar-button { display: inline-flex; align-items: center; gap: 7px; }
+    .avatar-tile {
+      display: inline-grid;
+      flex: none;
+      width: 22px;
+      height: 22px;
+      place-items: center;
+      overflow: hidden;
+      background: var(--selected);
+      color: var(--link);
+      border-radius: 4px;
+      font: 600 10px var(--mono);
+    }
+    .avatar-tile img { width: 100%; height: 100%; object-fit: cover; grid-area: 1 / 1; }
+    .avatar-tile span { grid-area: 1 / 1; }
+    .avatar-preview { width: 64px; height: 64px; font-size: 20px; }
+    .avatar-editor { display: flex; gap: 14px; align-items: start; margin-bottom: 11px; }
+    .avatar-editor > div { min-width: 0; }
+    .avatar-editor label { display: block; }
+    .avatar-editor input { max-width: 100%; margin-top: 5px; }
+    .avatar-editor p { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+    #avatar-status { min-height: 20px; margin: 0 0 8px; color: var(--muted); }
+    #avatar-status[data-error] { color: var(--error); }
     .actions, .story-controls { gap: 8px; }
     select, .action, textarea {
       color: var(--ink);
@@ -269,7 +293,16 @@
 <body>
   <header class="masthead">
     <div class="masthead-inner frame">
-      <h1>Evidence Board</h1>
+      <div class="board-identity">
+        <h1>Evidence Board</h1>
+        <button id="edit-avatar" class="action avatar-button" type="button" aria-haspopup="dialog" aria-label="Edit avatar for The Tape Librarian">
+          <span class="avatar-tile" aria-hidden="true">
+            <span data-avatar-fallback>TL</span>
+            <img data-agent-avatar alt="" hidden>
+          </span>
+          <span>The Tape Librarian</span>
+        </button>
+      </div>
       <div class="actions">
         <select id="theme-picker" aria-label="Color theme">
           <option value="system">System theme</option>
@@ -357,6 +390,26 @@
     </details>
   </template>
 
+  <dialog id="avatar-dialog" class="import-dialog" aria-labelledby="avatar-title">
+    <h2 id="avatar-title">The Tape Librarian’s avatar</h2>
+    <div class="avatar-editor">
+      <span class="avatar-tile avatar-preview" aria-hidden="true">
+        <span data-avatar-fallback>TL</span>
+        <img data-agent-avatar alt="" hidden>
+      </span>
+      <div>
+        <label class="label" for="avatar-file">Choose an image</label>
+        <input type="file" id="avatar-file" accept="image/png,image/jpeg,image/webp">
+        <p>PNG, JPEG, or WebP up to 15 MB. The image is cropped to a square and saved in this browser.</p>
+      </div>
+    </div>
+    <p id="avatar-status" role="status"></p>
+    <div class="import-actions">
+      <button class="action" type="button" id="close-avatar">Done</button>
+      <button class="action" type="button" id="remove-avatar" hidden>Remove avatar</button>
+    </div>
+  </dialog>
+
   <dialog id="import-dialog" class="import-dialog" aria-labelledby="import-title">
     <form id="import-form">
       <h2 id="import-title">Import agent output</h2>
@@ -404,6 +457,100 @@
         localStorage.setItem(themeKey, themePreference);
       } catch {}
       applyTheme();
+    });
+
+    const activeAgentId = 'tape-librarian';
+    const avatarKey = 'evidence-board:avatar:' + activeAgentId;
+    const avatarDialog = document.querySelector('#avatar-dialog');
+    const avatarInput = document.querySelector('#avatar-file');
+    const avatarStatus = document.querySelector('#avatar-status');
+    const avatarRemove = document.querySelector('#remove-avatar');
+    const allowedAvatarTypes = new Set(['image/png', 'image/jpeg', 'image/webp']);
+
+    function showAvatar(data) {
+      for (const image of document.querySelectorAll('[data-agent-avatar]')) {
+        image.hidden = !data;
+        if (data) image.src = data;
+        else image.removeAttribute('src');
+      }
+      for (const initials of document.querySelectorAll('[data-avatar-fallback]')) {
+        initials.hidden = Boolean(data);
+      }
+      avatarRemove.hidden = !data;
+    }
+
+    function avatarMessage(message, error = false) {
+      avatarStatus.textContent = message;
+      avatarStatus.toggleAttribute('data-error', error);
+    }
+
+    async function makeAvatar(file) {
+      const objectUrl = URL.createObjectURL(file);
+      try {
+        const image = new Image();
+        image.src = objectUrl;
+        await image.decode();
+        const size = Math.min(image.naturalWidth, image.naturalHeight);
+        if (!size) throw new Error('Empty image.');
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 256;
+        const context = canvas.getContext('2d');
+        context.imageSmoothingQuality = 'high';
+        context.drawImage(image, (image.naturalWidth - size) / 2, (image.naturalHeight - size) / 2,
+          size, size, 0, 0, canvas.width, canvas.height);
+        return canvas.toDataURL('image/webp', 0.88);
+      } finally {
+        URL.revokeObjectURL(objectUrl);
+      }
+    }
+
+    try {
+      const saved = localStorage.getItem(avatarKey);
+      if (saved?.startsWith('data:image/webp;base64,') || saved?.startsWith('data:image/png;base64,')) {
+        showAvatar(saved);
+      }
+    } catch {}
+
+    document.querySelector('#edit-avatar').addEventListener('click', () => {
+      avatarMessage('');
+      avatarDialog.showModal();
+    });
+    document.querySelector('#close-avatar').addEventListener('click', () => avatarDialog.close());
+    avatarInput.addEventListener('change', async () => {
+      const file = avatarInput.files[0];
+      avatarInput.value = '';
+      if (!file) return;
+      if (!allowedAvatarTypes.has(file.type) || file.size > 15 * 1024 * 1024) {
+        avatarMessage('Choose a PNG, JPEG, or WebP up to 15 MB.', true);
+        return;
+      }
+      avatarInput.disabled = avatarRemove.disabled = true;
+      avatarMessage('Preparing image…');
+      try {
+        const data = await makeAvatar(file);
+        try {
+          localStorage.setItem(avatarKey, data);
+        } catch {
+          avatarMessage('This browser could not save the avatar.', true);
+          return;
+        }
+        showAvatar(data);
+        avatarMessage('Avatar saved.');
+      } catch {
+        avatarMessage('Could not open this image. Try another file.', true);
+      } finally {
+        avatarInput.disabled = avatarRemove.disabled = false;
+      }
+    });
+    avatarRemove.addEventListener('click', () => {
+      try {
+        localStorage.removeItem(avatarKey);
+      } catch {
+        avatarMessage('This browser could not remove the saved avatar.', true);
+        return;
+      }
+      showAvatar(null);
+      avatarMessage('Avatar removed.');
     });
 
     const board = JSON.parse(document.querySelector('#examples').textContent);
