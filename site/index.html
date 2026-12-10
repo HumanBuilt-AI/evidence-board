@@ -466,7 +466,7 @@
         count.textContent = groups.length
           ? traced + (traced === 1 ? ' origin' : ' origins') + (unverified ? ' · ' + unverified + ' unverified' : '')
           : 'Origins not recorded';
-        header.append(count, claim.claim.replace(/\\s*\\(\\[[^\\]]+\\]\\(https?:\\/\\/[^\\s)]+\\)\\)/g, ''));
+        header.append(count, claim.claim.replace(/\s*\(\[[^\]]+\]\(https?:\/\/[^\s)]+\)\)/g, ''));
         const list = document.createElement('ul');
         list.className = 'origin-list';
         if (!groups.length) {
