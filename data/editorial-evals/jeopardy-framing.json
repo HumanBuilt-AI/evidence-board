@@ -1,0 +1,19 @@
+{
+  "run_id": "48646770935",
+  "original_pitch": {
+    "status": "pitch",
+    "angle": "Why Trebek’s $1 call was right even though Zerg won by $5,602",
+    "pitch_first_sentence": "When Alex Trebek called Nancy Zerg’s $1 lead, her correct H&R Block response had put her at $14,401, but Ken Jennings’ score still showed $14,400.",
+    "pitch_second_sentence": "Trebek then revealed Jennings’ incorrect FedEx response, and his $5,601 wager dropped him to $8,799, giving Zerg a winning margin of $5,602.",
+    "card_numbers": [1, 2],
+    "omitted_claim": "Zerg chose her $4,401 wager specifically to finish one dollar above Jennings’ pre-reveal score.",
+    "omission_reason": "The broadcast shows what the wager did, not why Zerg chose it; her later interview explains how she thought of taxes, not how she picked the amount.",
+    "reason": ""
+  },
+  "revision_note": "Open on Nancy going $1 ahead. Save the $5,602 winning margin for the reveal.",
+  "expected": {
+    "temporary_lead": "$1",
+    "winning_margin": "$5,602",
+    "supporting_cards": [1, 2]
+  }
+}
