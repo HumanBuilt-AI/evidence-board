@@ -24,7 +24,7 @@ def attributes_announcement(text, speaker, title):
     # get mistaken for a later speaker's announcement.
     connector = r"""[\s,:"“'‘]*(?:that\s+)?"""
     copula = r"(?:was|is)\s+(?:(?:the one )?who\s+)?"
-    active = rf"\b{speaker}\s+(?:then\s+|publicly\s+|mistakenly\s+|incorrectly\s+|{copula})?{ANNOUNCEMENT}{connector}"
+    active = rf"\b{speaker}(?:,\s+who)?\s+(?:then\s+|publicly\s+|mistakenly\s+|incorrectly\s+|{copula})?{ANNOUNCEMENT}{connector}"
     passive = rf"\b{title}[\s”’\"]+(?:was|had been)\s+{ANNOUNCEMENT}\s+by\s+(?:[A-Z][a-z]+\s+)?{speaker}\b"
     return re.search(
         rf"{active}(?:{title}\b|the (?:title|wrong (?:title|film)))|{passive}",
