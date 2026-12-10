@@ -208,6 +208,7 @@
     }
     #editorial-revision { margin-top: 10px; }
     #editorial-revision label { display: block; }
+    #editorial-reason { display: block; max-width: 100%; margin: 4px 0 9px; }
     #editorial-review-note {
       display: block;
       width: 100%;
@@ -454,7 +455,14 @@
               aria-controls="editorial-revision">Needs revision</button>
           </div>
           <div id="editorial-revision" hidden>
-            <label class="label" for="editorial-review-note">What should change?</label>
+            <label class="label" for="editorial-reason">Reason for revision</label>
+            <select id="editorial-reason">
+              <option value="">Choose a reason (optional)</option>
+              <option value="factual-correction">Factual correction</option>
+              <option value="evidence-gap">Evidence gap</option>
+              <option value="framing">Framing</option>
+            </select>
+            <label class="label" id="editorial-note-label" for="editorial-review-note">What should change?</label>
             <textarea id="editorial-review-note" rows="2" maxlength="500"></textarea>
             <div id="editorial-revision-request" hidden>
               <p><a class="action primary" id="request-editorial-revision" target="_blank" rel="noopener"
@@ -468,6 +476,7 @@
           <div class="editorial-review-footer">
             <p id="editorial-review-status" role="status"></p>
             <button type="button" id="clear-editorial-review" hidden>Clear review</button>
+            <button class="action" type="button" id="export-editorial-examples" hidden disabled>Export review examples</button>
           </div>
         </section>
         <div id="editorial-start" hidden>
@@ -740,13 +749,17 @@
     const editorialChoices = [...editorialReview.querySelectorAll('[data-editorial-choice]')];
     const editorialRevision = document.querySelector('#editorial-revision');
     const editorialNote = document.querySelector('#editorial-review-note');
+    const editorialNoteLabel = document.querySelector('#editorial-note-label');
+    const editorialReason = document.querySelector('#editorial-reason');
+    const editorialReasons = new Set([...editorialReason.options].map(option => option.value));
+    const exportEditorialExamples = document.querySelector('#export-editorial-examples');
     const editorialReviewStatus = document.querySelector('#editorial-review-status');
     const clearEditorialReview = document.querySelector('#clear-editorial-review');
     const sessionEditorialReviews = new Map();
     let editorialReviewKey;
     let editorialDecision;
     let editorialReviewStored;
-    const emptyEditorialReview = { decision: '', note: '', version: '' };
+    const emptyEditorialReview = { decision: '', note: '', reason: '', version: '' };
     if (board.repositoryUrl) {
       editorialWorkflow.href = board.repositoryUrl + '/actions/workflows/editorial-desk.yml';
       revisionLink.href = editorialWorkflow.href;
@@ -1007,9 +1020,11 @@
       }
       const comparing = editorialPanel.hasAttribute('data-compare');
       editorialReviewActions.hidden = comparing;
-      editorialRevision.hidden = comparing || editorialDecision.decision !== 'revise';
+      editorialRevision.hidden = !comparing && editorialDecision.decision !== 'revise';
+      editorialNoteLabel.textContent = comparing ? 'Revision note' : 'What should change?';
+      editorialReason.value = editorialDecision.reason;
       editorialNote.value = editorialDecision.note;
-      revisionRequest.hidden = !board.repositoryUrl;
+      revisionRequest.hidden = comparing || !board.repositoryUrl;
       revisionLink.setAttribute('aria-disabled', String(!editorialNote.value.trim()));
       for (const version of editorialVersions.children) {
         const kept = editorialDecision.decision === 'use'
@@ -1019,31 +1034,95 @@
         button.setAttribute('aria-pressed', String(kept));
         button.textContent = (kept ? 'Keeping ' : 'Keep ') + version.dataset.version;
       }
-      clearEditorialReview.hidden = !editorialDecision.decision;
       showEditorialReviewStatus();
     }
+
+    function editorialStorageKey(key) {
+      return 'evidence-board-editorial:' + location.pathname + ':' + key;
+    }
+
+    function readEditorialReview(storageKey) {
+      if (sessionEditorialReviews.has(storageKey)) return sessionEditorialReviews.get(storageKey);
+      const raw = localStorage.getItem(storageKey);
+      if (!raw) return emptyEditorialReview;
+      let review;
+      try {
+        review = JSON.parse(raw);
+      } catch {
+        return emptyEditorialReview;
+      }
+      return {
+        decision: ['use', 'revise'].includes(review?.decision) ? review.decision : '',
+        note: typeof review?.note === 'string' ? review.note.slice(0, editorialNote.maxLength) : '',
+        reason: editorialReasons.has(review?.reason) ? review.reason : '',
+        version: review?.version === 'revised' ? 'revised' : 'original',
+      };
+    }
+
+    function reviewedExamples() {
+      const records = [];
+      for (const [key, revised] of Object.entries(board.editorialRevisions ?? {})) {
+        const original = board.editorial?.[key];
+        const story = examples[key];
+        if (original?.status !== 'pitch' || revised.status !== 'pitch' || !story) continue;
+        let review;
+        try {
+          review = readEditorialReview(editorialStorageKey(key));
+        } catch {
+          continue;
+        }
+        if (!review.reason && !review.note.trim()) continue;
+        const numbers = [...new Set([...original.card_numbers, ...revised.card_numbers])].sort((a, b) => a - b);
+        const boardUrl = new URL(location.href);
+        boardUrl.search = '';
+        boardUrl.hash = '';
+        boardUrl.searchParams.set('run', key.slice(4));
+        records.push({
+          run_id: key.slice(4), title: story.title, board_url: boardUrl.href,
+          reason: review.reason || null, note: review.note.trim(),
+          kept_version: review.decision === 'use' ? (review.version || 'original') : null,
+          original, revised,
+          evidence_cards: numbers.map(number => ({
+            ...story.claims[number - 1],
+            origins: story.claims[number - 1].origins ?? board.originReviews?.[key]?.[number - 1] ?? [],
+            card_number: number,
+          })),
+        });
+      }
+      return records;
+    }
+
+    exportEditorialExamples.addEventListener('click', () => {
+      const reviews = reviewedExamples();
+      if (!reviews.length) return;
+      const json = JSON.stringify({ schema_version: 1, reviews }, null, 2);
+      const url = URL.createObjectURL(new Blob([json + '\n'], { type: 'application/json' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'editorial-review-examples.json';
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
 
     function showEditorialReviewStatus() {
       const status = editorialReviewStored ? 'Review is saved in this browser.' : 'Review is available in this tab only.';
       if (editorialReviewStatus.textContent !== status) editorialReviewStatus.textContent = status;
+      clearEditorialReview.hidden = !(editorialDecision.decision || editorialDecision.reason || editorialDecision.note);
+      exportEditorialExamples.hidden = !editorialPanel.hasAttribute('data-compare');
+      exportEditorialExamples.disabled = exportEditorialExamples.hidden || !reviewedExamples().length;
     }
 
     function openEditorialReview(key, pitched) {
       editorialReview.hidden = !pitched;
-      editorialReviewKey = pitched ? 'evidence-board-editorial:' + location.pathname + ':' + key : '';
+      editorialReviewKey = pitched ? editorialStorageKey(key) : '';
       if (!pitched) return;
-      editorialDecision = sessionEditorialReviews.get(editorialReviewKey) ?? emptyEditorialReview;
       try {
-        const saved = JSON.parse(localStorage.getItem(editorialReviewKey));
-        editorialReviewStored = true;
-        if (!sessionEditorialReviews.has(editorialReviewKey) && ['use', 'revise'].includes(saved?.decision)) {
-          editorialDecision = {
-            decision: saved.decision,
-            note: typeof saved.note === 'string' ? saved.note.slice(0, editorialNote.maxLength) : '',
-            version: saved.version === 'revised' ? 'revised' : 'original',
-          };
-        }
+        editorialDecision = readEditorialReview(editorialReviewKey);
+        editorialReviewStored = !sessionEditorialReviews.has(editorialReviewKey);
       } catch {
+        editorialDecision = emptyEditorialReview;
         editorialReviewStored = false;
       }
       renderEditorialReview();
@@ -1053,7 +1132,7 @@
       if (!editorialReviewKey) return;
       editorialDecision = value;
       try {
-        if (value.decision) localStorage.setItem(editorialReviewKey, JSON.stringify(value));
+        if (value.decision || value.note || value.reason) localStorage.setItem(editorialReviewKey, JSON.stringify(value));
         else localStorage.removeItem(editorialReviewKey);
         sessionEditorialReviews.delete(editorialReviewKey);
         editorialReviewStored = true;
@@ -1072,6 +1151,10 @@
         if (decision === 'revise') editorialNote.focus();
       });
     }
+
+    editorialReason.addEventListener('change', () => {
+      saveEditorialReview({ ...editorialDecision, reason: editorialReason.value });
+    });
 
     editorialNote.addEventListener('input', () => {
       saveEditorialReview({ ...editorialDecision, note: editorialNote.value });
