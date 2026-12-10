@@ -4,6 +4,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f7f5">
+  <script>
+    const themeKey = 'evidence-board-theme';
+    const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+    let themePreference = 'system';
+    try {
+      const savedTheme = localStorage.getItem(themeKey);
+      if (savedTheme === 'light' || savedTheme === 'dark') themePreference = savedTheme;
+    } catch {}
+
+    function applyTheme() {
+      const dark = themePreference === 'dark' || (themePreference === 'system' && systemTheme.matches);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      document.querySelector('meta[name="theme-color"]').content = dark ? '#191e1c' : '#f6f7f5';
+    }
+
+    applyTheme();
+    systemTheme.addEventListener('change', applyTheme);
+  </script>
   <title>Evidence Board · Context Engineering</title>
   <style>
     :root {
@@ -18,6 +36,10 @@
       --muted: #506058;
       --link: #245f53;
       --selected: #e8f1ed;
+      --selected-border: #cbded5;
+      --primary-hover: #1c5044;
+      --primary-ink: #fff;
+      --overlay: rgb(32 44 39 / .32);
       --air: #315b4c;
       --account: #4d536d;
       --open: #745627;
@@ -26,6 +48,28 @@
       --mono: "SFMono-Regular", Consolas, monospace;
       --gutter: clamp(14px, 3vw, 36px);
       --columns: minmax(130px, 1fr) minmax(0, 5fr) minmax(130px, 1.25fr) 14px;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --canvas: #191e1c;
+      --paper: #222825;
+      --subtle: #29312d;
+      --hover: #27302b;
+      --border: #39443e;
+      --control: #56665d;
+      --ink: #e2e9e4;
+      --muted: #aebbb3;
+      --link: #9bcebb;
+      --selected: #2b4036;
+      --selected-border: #4e6c5f;
+      --primary-hover: #b3dfce;
+      --primary-ink: #1b3229;
+      --overlay: rgb(12 15 13 / .62);
+      --air: #a6cbb3;
+      --account: #bec3df;
+      --open: #dac499;
+      --error: #f1aca3;
     }
 
     * { box-sizing: border-box; }
@@ -54,8 +98,8 @@
     select, .action { min-height: 34px; padding: 5px 10px; cursor: pointer; font-size: 13px; }
     select:hover, .action:hover { background: var(--hover); }
     #research-link { display: inline-flex; align-items: center; text-decoration: none; }
-    .action.primary { background: var(--link); border-color: var(--link); color: #fff; }
-    .action.primary:hover { background: #1c5044; }
+    .action.primary { background: var(--link); border-color: var(--link); color: var(--primary-ink); }
+    .action.primary:hover { background: var(--primary-hover); }
 
     main { padding-block: 24px 48px; }
     .intro { margin-bottom: 24px; }
@@ -101,7 +145,7 @@
       font-size: 13px;
     }
     .filter:hover { background: var(--hover); }
-    .filter[aria-pressed="true"] { background: var(--selected); color: var(--link); border-color: #cbded5; }
+    .filter[aria-pressed="true"] { background: var(--selected); color: var(--link); border-color: var(--selected-border); }
     .count { font: 11px var(--mono); font-variant-numeric: tabular-nums; }
 
     .columns, .claim summary, .detail {
@@ -170,7 +214,7 @@
       border: 1px solid var(--border);
       border-radius: 7px;
     }
-    .import-dialog::backdrop { background: rgb(32 44 39 / .32); }
+    .import-dialog::backdrop { background: var(--overlay); }
     .import-dialog h2 { margin: 0 0 14px; font-size: 19px; }
     .import-guide { margin-bottom: 15px; }
     .import-guide summary { cursor: pointer; }
@@ -210,6 +254,11 @@
     <div class="masthead-inner frame">
       <h1>Evidence Board</h1>
       <div class="actions">
+        <select id="theme-picker" aria-label="Color theme">
+          <option value="system">System theme</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
         <a class="action" id="research-link" hidden>Run research ↗</a>
         <button class="action" type="button" id="open-import">Import claims</button>
       </div>
@@ -308,6 +357,16 @@
 
   <script type="application/json" id="examples">__BOARD_DATA__</script>
   <script>
+    const themePicker = document.querySelector('#theme-picker');
+    themePicker.value = themePreference;
+    themePicker.addEventListener('change', () => {
+      themePreference = themePicker.value;
+      try {
+        localStorage.setItem(themeKey, themePreference);
+      } catch {}
+      applyTheme();
+    });
+
     const board = JSON.parse(document.querySelector('#examples').textContent);
     const examples = board.stories;
     const evidenceTypes = new Map([
