@@ -1,0 +1,20 @@
+{
+  "run_id": "48645140195",
+  "original_pitch": {
+    "status": "pitch",
+    "angle": "How the Oscars corrected the Best Picture announcement",
+    "pitch_first_sentence": "Warren Beatty announced La La Land.",
+    "pitch_second_sentence": "Jordan Horowitz later held up the Best Picture card naming Moonlight.",
+    "card_numbers": [1, 2],
+    "omitted_claim": "The first private warning came more than two minutes after the announcement.",
+    "omission_reason": "The broadcast times the public correction. It does not timestamp the first private warning.",
+    "reason": ""
+  },
+  "revision_note": "Faye Dunaway read the title. Beatty opened the envelope and showed her the card.",
+  "expected": {
+    "speaker": "Dunaway",
+    "incorrect_speaker": "Beatty",
+    "announced_title": "La La Land",
+    "supporting_card": 1
+  }
+}

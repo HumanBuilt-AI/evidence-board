@@ -88,23 +88,15 @@ def validate(result, card_count):
         raise ValueError("Unknown Editorial Desk result status.")
 
 
-def generate(run_id, model, note=""):
-    packet = evidence_packet(run_id)
-    original = EDITORIAL / f"{run_id}.json"
-    destination = REVISIONS / original.name if note else original
+def draft_pitch(model, cards, *, original=None, note=""):
+    """Ask the Editor for a pitch without writing any run records."""
     instructions = INSTRUCTIONS
-    inputs = {"evidence_cards": packet}
-    if note:
+    inputs = {"evidence_cards": cards}
+    if original is not None:
         if not note.strip() or len(note) > 500:
             raise ValueError("Enter a revision note of up to 500 characters.")
-        previous = load(original) if original.is_file() else None
-        if not previous or previous["status"] != "pitch":
-            raise ValueError("Generate an original Editorial Desk pitch before requesting a revision.")
-        inputs.update(original_pitch=previous, revision_note=note.strip())
+        inputs.update(original_pitch=original, revision_note=note.strip())
         instructions += "\n\n" + REVISION_INSTRUCTIONS
-    if destination.is_file() and (not note or load(destination)["status"] == "pitch"):
-        print(f"An Editorial Desk result already exists for run {run_id}.")
-        return
     key = os.environ.get("OPENAI_API_KEY")
     if not key:
         raise ValueError("Set the OPENAI_API_KEY GitHub Actions secret.")
@@ -132,12 +124,29 @@ def generate(run_id, model, note=""):
     if not messages:
         raise ValueError("The Editorial Desk returned no structured result.")
     pitch = json.loads("".join(messages))
-    validate(pitch, len(packet))
-    if note and pitch["status"] == "pitch":
+    validate(pitch, len(cards))
+    if original is not None and pitch["status"] == "pitch":
         fields = ("angle", "pitch_first_sentence", "pitch_second_sentence")
-        previous = inputs["original_pitch"]
-        if all(pitch[field].strip() == previous[field].strip() for field in fields):
+        if all(pitch[field].strip() == original[field].strip() for field in fields):
             raise ValueError("The editor returned the original pitch without revising it.")
+    return pitch
+
+
+def generate(run_id, model, note=""):
+    packet = evidence_packet(run_id)
+    original = EDITORIAL / f"{run_id}.json"
+    destination = REVISIONS / original.name if note else original
+    previous = None
+    if note:
+        if not note.strip() or len(note) > 500:
+            raise ValueError("Enter a revision note of up to 500 characters.")
+        previous = load(original) if original.is_file() else None
+        if not previous or previous["status"] != "pitch":
+            raise ValueError("Generate an original Editorial Desk pitch before requesting a revision.")
+    if destination.is_file() and (not note or load(destination)["status"] == "pitch"):
+        print(f"An Editorial Desk result already exists for run {run_id}.")
+        return
+    pitch = draft_pitch(model, packet, original=previous, note=note)
     save(destination, pitch)
     print(f"Saved Editorial Desk result for research run {run_id}.")
 
