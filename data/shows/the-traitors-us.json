@@ -1,0 +1,39 @@
+{
+  "show_id": "the-traitors-us",
+  "title": "The Traitors US",
+  "network": "Peacock",
+  "cast": [
+    { "id": "ct-tamburello", "name": "CT Tamburello" },
+    { "id": "trishelle-cannatella", "name": "Trishelle Cannatella" },
+    { "id": "mj-javid", "name": "Mercedes “MJ” Javid" },
+    { "id": "sandra-diaz-twine", "name": "Sandra Diaz-Twine" },
+    { "id": "kate-chastain", "name": "Kate Chastain" }
+  ],
+  "seasons": [
+    {
+      "season": 2,
+      "episodes": [
+        {
+          "episode": 11,
+          "title": "One Final Twist",
+          "air_date": "2024-03-07",
+          "moments": [
+            {
+              "moment_id": "s02e11-fire-of-truth",
+              "title": "Fire of Truth banishment & pact claim",
+              "cast_ids": [
+                "ct-tamburello",
+                "trishelle-cannatella",
+                "mj-javid",
+                "sandra-diaz-twine",
+                "kate-chastain"
+              ],
+              "run_ids": ["48632356088"],
+              "tags": ["finale", "revote", "evidence-gap"]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
