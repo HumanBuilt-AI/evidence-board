@@ -16,7 +16,7 @@ On the live board, select **Run research** and then **Run workflow → experimen
 
 The workflow saves both responses and refreshes the site. Compare the timing and elimination claims in the two columns. Each completed comparison remains available in the story picker.
 
-Use **Run workflow → story** for a new incident. The agent searches the web. Its cards must contain an evidence label, a source note, and source links returned by that search. This checks provenance and format. Read the source notes to judge whether the sources actually support the claims. Each research run involves OpenAI API usage.
+Use **Run workflow → story** for a new incident. The agent searches the web. Every new card has an evidence label and source links returned by the search. Each source has two fields, **Supports** and **Doesn’t establish**, to review beside the link. Older runs still display their original source notes. Each research run involves OpenAI API usage.
 
 ## Preview locally
 
