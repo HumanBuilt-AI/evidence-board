@@ -9,6 +9,10 @@ on:
         required: true
         type: string
 
+      revision_note:
+        description: Revision note (leave blank for a first pitch)
+        type: string
+
 jobs:
   editorial:
     uses: ./.github/workflows/evidence-board.yml
@@ -19,5 +23,6 @@ jobs:
     with:
       mode: editorial
       editorial_run_id: ${{ inputs.run_id }}
+      editorial_revision_note: ${{ inputs.revision_note }}
     secrets:
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}

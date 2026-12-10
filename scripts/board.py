@@ -183,6 +183,7 @@ def build(directory):
     board = load(DATA / "board.json")
     board["comparisons"] = {}
     board["editorial"] = {}
+    board["editorialRevisions"] = {}
     for path in sorted(RUNS.glob("*.json"), key=lambda item: int(item.stem)):
         record = load(path)
         key = f"run-{path.stem}"
@@ -196,6 +197,9 @@ def build(directory):
             editorial = DATA / "editorial" / path.name
             if editorial.is_file():
                 board["editorial"][key] = load(editorial)
+                revision = DATA / "editorial-revisions" / path.name
+                if revision.is_file():
+                    board["editorialRevisions"][key] = load(revision)
         board["latest"] = key
     repository = os.environ.get("GITHUB_REPOSITORY", "")
     if re.fullmatch(r"[\w.-]+/[\w.-]+", repository):

@@ -25,6 +25,8 @@ on:
       editorial_run_id:
         required: true
         type: string
+      editorial_revision_note:
+        type: string
     secrets:
       OPENAI_API_KEY:
         required: true
@@ -77,9 +79,14 @@ jobs:
         if: inputs.mode == 'editorial'
         env:
           EDITORIAL_RUN_ID: ${{ inputs.editorial_run_id }}
+          HAS_REVISION_NOTE: ${{ inputs.editorial_revision_note != '' }}
         run: |
           run_id="$EDITORIAL_RUN_ID"
-          git add "data/editorial/${run_id}.json"
+          output="data/editorial"
+          if [ "$HAS_REVISION_NOTE" = true ]; then
+            output="data/editorial-revisions"
+          fi
+          git add "$output/${run_id}.json"
           if ! git diff --cached --quiet; then
             git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Save Editorial Desk result for ${run_id}"
             git push origin HEAD:main
