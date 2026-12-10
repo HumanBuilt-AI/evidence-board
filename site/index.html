@@ -158,9 +158,9 @@
     .editorial-header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; }
     .editorial-meta, #editorial-feedback, .editorial-instructions { color: var(--muted); font-size: 12px; }
     #editorial-panel .editorial-meta { margin: 0; }
-    #editorial-panel #editorial-angle { margin-top: 8px; font-size: 18px; line-height: 1.3; }
-    #editorial-cards { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; margin-top: 12px; }
-    #editorial-cards a {
+    #editorial-panel .editorial-angle { margin-top: 8px; font-size: 18px; line-height: 1.3; }
+    .editorial-cards { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; margin-top: 12px; }
+    .editorial-cards a {
       padding: 2px 7px;
       color: var(--link);
       background: var(--selected);
@@ -168,13 +168,34 @@
       border-radius: 4px;
       font-size: 12px;
     }
-    #editorial-panel #editorial-omission {
+    #editorial-panel .editorial-omission {
       margin-top: 13px;
       padding-top: 10px;
       border-top: 1px solid var(--border);
     }
-    #editorial-omission strong { display: block; margin-bottom: 3px; }
+    .editorial-omission strong { display: block; margin-bottom: 3px; }
     #editorial-workflow { display: inline-flex; align-items: center; text-decoration: none; }
+    #editorial-panel[data-compare] { grid-column: 1 / -1; }
+    .intro:has(#editorial-panel[data-compare]) > .case { grid-column: 1 / -1; }
+    #editorial-panel[data-compare] #editorial-versions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    #editorial-panel[data-compare] .editorial-version {
+      padding: 13px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+    }
+    #editorial-panel[data-compare] .editorial-version[data-kept] { border-color: var(--link); }
+    .editorial-version-label { color: var(--muted); }
+    .editorial-keep { margin-top: 6px; }
+    #request-editorial-revision { display: inline-flex; align-items: center; text-decoration: none; }
+    #request-editorial-revision[aria-disabled="true"] { opacity: .6; cursor: default; }
+    @media (max-width: 640px) {
+      #editorial-panel[data-compare] #editorial-versions { grid-template-columns: minmax(0, 1fr); }
+    }
     #editorial-feedback:empty { display: none; }
     #editorial-review { margin-top: 13px; padding-top: 10px; border-top: 1px solid var(--border); }
     #editorial-review h3 { margin-bottom: 7px; }
@@ -422,13 +443,9 @@
           <h2 class="label" id="editorial-title">Editorial Desk</h2>
           <p class="editorial-meta">Run <code id="editorial-run"></code></p>
         </div>
-        <div id="editorial-result" hidden>
-          <h3 id="editorial-angle"></h3>
-          <p id="editorial-pitch"></p>
-          <p id="editorial-cards" aria-label="Supporting evidence cards"></p>
-        </div>
+        <div id="editorial-versions" hidden></div>
         <p id="editorial-status" role="status" hidden></p>
-        <p id="editorial-omission" hidden><strong class="label">Leave out</strong><span></span></p>
+        <p id="editorial-revision-status" role="status" hidden></p>
         <section id="editorial-review" aria-labelledby="editorial-review-title" hidden>
           <h3 class="label" id="editorial-review-title">Your editorial review</h3>
           <div class="editorial-review-actions" role="group" aria-labelledby="editorial-review-title">
@@ -439,6 +456,14 @@
           <div id="editorial-revision" hidden>
             <label class="label" for="editorial-review-note">What should change?</label>
             <textarea id="editorial-review-note" rows="2" maxlength="500"></textarea>
+            <div id="editorial-revision-request" hidden>
+              <p><a class="action primary" id="request-editorial-revision" target="_blank" rel="noopener"
+                aria-disabled="true">Copy note and open Editorial Desk ↗</a></p>
+              <p class="editorial-instructions">In GitHub, enter the run ID above and paste the note into
+                <strong>Revision note</strong>. Use the finished run’s link to compare both versions.
+                Submit only notes you’re comfortable sharing in the public workflow.</p>
+              <p id="editorial-revision-feedback" role="status"></p>
+            </div>
           </div>
           <div class="editorial-review-footer">
             <p id="editorial-review-status" role="status"></p>
@@ -492,6 +517,17 @@
       <div id="review-origins"></div>
     </details>
   </main>
+
+  <template id="editorial-version-template">
+    <article class="editorial-version">
+      <p class="label editorial-version-label" hidden></p>
+      <h3 class="editorial-angle"></h3>
+      <p class="editorial-pitch"></p>
+      <p class="editorial-cards" aria-label="Supporting evidence cards"></p>
+      <p class="editorial-omission"><strong class="label">Leave out</strong><span></span></p>
+      <button class="action editorial-keep" type="button" aria-pressed="false" hidden></button>
+    </article>
+  </template>
 
   <template id="claim-template">
     <details class="claim">
@@ -691,7 +727,12 @@
     let importedStory;
     let reviewKey;
     const editorialPanel = document.querySelector('#editorial-panel');
-    const editorialCards = document.querySelector('#editorial-cards');
+    const editorialVersions = document.querySelector('#editorial-versions');
+    const editorialVersionTemplate = document.querySelector('#editorial-version-template');
+    const editorialReviewActions = document.querySelector('.editorial-review-actions');
+    const revisionRequest = document.querySelector('#editorial-revision-request');
+    const revisionLink = document.querySelector('#request-editorial-revision');
+    const revisionFeedback = document.querySelector('#editorial-revision-feedback');
     const editorialRun = document.querySelector('#editorial-run');
     const editorialWorkflow = document.querySelector('#editorial-workflow');
     const editorialFeedback = document.querySelector('#editorial-feedback');
@@ -705,10 +746,24 @@
     let editorialReviewKey;
     let editorialDecision;
     let editorialReviewStored;
-    const emptyEditorialReview = { decision: '', note: '' };
+    const emptyEditorialReview = { decision: '', note: '', version: '' };
     if (board.repositoryUrl) {
       editorialWorkflow.href = board.repositoryUrl + '/actions/workflows/editorial-desk.yml';
+      revisionLink.href = editorialWorkflow.href;
     }
+
+    revisionLink.addEventListener('click', async event => {
+      if (revisionLink.getAttribute('aria-disabled') === 'true') {
+        event.preventDefault();
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(editorialNote.value.trim());
+        revisionFeedback.textContent = 'Copied revision note.';
+      } catch {
+        revisionFeedback.textContent = 'Copy the note from this panel and paste it into GitHub.';
+      }
+    });
 
     editorialWorkflow.addEventListener('click', async () => {
       const runId = editorialRun.textContent;
@@ -950,8 +1005,20 @@
       for (const button of editorialChoices) {
         button.setAttribute('aria-pressed', String(button.dataset.editorialChoice === editorialDecision.decision));
       }
-      editorialRevision.hidden = editorialDecision.decision !== 'revise';
+      const comparing = editorialPanel.hasAttribute('data-compare');
+      editorialReviewActions.hidden = comparing;
+      editorialRevision.hidden = comparing || editorialDecision.decision !== 'revise';
       editorialNote.value = editorialDecision.note;
+      revisionRequest.hidden = !board.repositoryUrl;
+      revisionLink.setAttribute('aria-disabled', String(!editorialNote.value.trim()));
+      for (const version of editorialVersions.children) {
+        const kept = editorialDecision.decision === 'use'
+          && (editorialDecision.version || 'original') === version.dataset.version;
+        version.toggleAttribute('data-kept', kept && comparing);
+        const button = version.querySelector('.editorial-keep');
+        button.setAttribute('aria-pressed', String(kept));
+        button.textContent = (kept ? 'Keeping ' : 'Keep ') + version.dataset.version;
+      }
       clearEditorialReview.hidden = !editorialDecision.decision;
       showEditorialReviewStatus();
     }
@@ -973,6 +1040,7 @@
           editorialDecision = {
             decision: saved.decision,
             note: typeof saved.note === 'string' ? saved.note.slice(0, editorialNote.maxLength) : '',
+            version: saved.version === 'revised' ? 'revised' : 'original',
           };
         }
       } catch {
@@ -1007,37 +1075,31 @@
 
     editorialNote.addEventListener('input', () => {
       saveEditorialReview({ ...editorialDecision, note: editorialNote.value });
+      revisionFeedback.textContent = '';
+      revisionLink.setAttribute('aria-disabled', String(!editorialNote.value.trim()));
     });
 
     clearEditorialReview.addEventListener('click', () => {
       saveEditorialReview(emptyEditorialReview);
       renderEditorialReview();
-      editorialChoices[0].focus();
+      revisionFeedback.textContent = '';
+      const keep = editorialVersions.querySelector('.editorial-keep');
+      (editorialPanel.hasAttribute('data-compare') ? keep : editorialChoices[0]).focus();
     });
 
-    function showEditorial(key) {
-      const run = key.match(/^run-([0-9]+)$/);
-      editorialPanel.hidden = !run || !Object.hasOwn(examples, key);
-      if (editorialPanel.hidden) {
-        openEditorialReview(key, false);
-        return;
-      }
-      editorialRun.textContent = run[1];
-      editorialFeedback.textContent = '';
-      const result = board.editorial?.[key];
-      const pitched = result?.status === 'pitch';
-      openEditorialReview(key, pitched);
-      const status = document.querySelector('#editorial-status');
-      status.hidden = pitched;
-      status.textContent = result?.reason || 'No Editorial Desk result yet.';
-      document.querySelector('#editorial-result').hidden = !pitched;
-      document.querySelector('#editorial-angle').textContent = result?.angle ?? '';
-      document.querySelector('#editorial-pitch').textContent = pitched
-        ? result.pitch_first_sentence + ' ' + result.pitch_second_sentence : '';
+    function renderEditorialVersion(result, version, comparing) {
+      const node = editorialVersionTemplate.content.firstElementChild.cloneNode(true);
+      node.dataset.version = version;
+      const label = node.querySelector('.editorial-version-label');
+      label.textContent = version === 'original' ? 'Original' : 'Revised';
+      label.hidden = !comparing;
+      node.querySelector('.editorial-angle').textContent = result.angle;
+      node.querySelector('.editorial-pitch').textContent =
+        result.pitch_first_sentence + ' ' + result.pitch_second_sentence;
       const evidenceLabel = document.createElement('span');
       evidenceLabel.className = 'label';
       evidenceLabel.textContent = 'Evidence';
-      editorialCards.replaceChildren(evidenceLabel, ...(pitched ? result.card_numbers : []).map(number => {
+      node.querySelector('.editorial-cards').append(evidenceLabel, ...result.card_numbers.map(number => {
         const link = document.createElement('a');
         link.href = '#evidence-card-' + number;
         link.textContent = 'Card ' + number;
@@ -1052,10 +1114,46 @@
         });
         return link;
       }));
-      const omission = document.querySelector('#editorial-omission');
-      omission.hidden = !result?.omitted_claim;
+      const omission = node.querySelector('.editorial-omission');
+      omission.hidden = !result.omitted_claim;
       omission.querySelector('span').textContent = omission.hidden ? ''
         : result.omitted_claim + ' — ' + result.omission_reason;
+      const keep = node.querySelector('.editorial-keep');
+      keep.hidden = !comparing;
+      keep.addEventListener('click', () => {
+        saveEditorialReview({ ...editorialDecision, decision: 'use', version });
+        renderEditorialReview();
+      });
+      return node;
+    }
+
+    function showEditorial(key) {
+      const run = key.match(/^run-([0-9]+)$/);
+      editorialPanel.hidden = !run || !Object.hasOwn(examples, key);
+      if (editorialPanel.hidden) {
+        editorialPanel.removeAttribute('data-compare');
+        openEditorialReview(key, false);
+        return;
+      }
+      editorialRun.textContent = run[1];
+      editorialFeedback.textContent = '';
+      revisionFeedback.textContent = '';
+      const result = board.editorial?.[key];
+      const revision = board.editorialRevisions?.[key];
+      const pitched = result?.status === 'pitch';
+      const comparing = pitched && revision?.status === 'pitch';
+      editorialPanel.toggleAttribute('data-compare', comparing);
+      editorialVersions.hidden = !pitched;
+      editorialVersions.replaceChildren();
+      if (pitched) editorialVersions.append(renderEditorialVersion(result, 'original', comparing));
+      if (comparing) editorialVersions.append(renderEditorialVersion(revision, 'revised', comparing));
+      openEditorialReview(key, pitched);
+      const status = document.querySelector('#editorial-status');
+      status.hidden = pitched;
+      status.textContent = result?.reason || 'No Editorial Desk result yet.';
+      const revisionStatus = document.querySelector('#editorial-revision-status');
+      revisionStatus.hidden = revision?.status !== 'insufficient';
+      revisionStatus.textContent = revisionStatus.hidden ? '' : revision.reason;
       document.querySelector('#editorial-start').hidden = Boolean(result || !board.repositoryUrl);
     }
 
