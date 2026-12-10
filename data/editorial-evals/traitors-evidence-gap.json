@@ -1,0 +1,18 @@
+{
+  "run_id": "48632356088",
+  "original_pitch": {
+    "status": "pitch",
+    "angle": "How CT and Trishelle carried out their agreement to banish MJ",
+    "pitch_first_sentence": "CT and Trishelle agreed in advance to banish MJ.",
+    "pitch_second_sentence": "On the revote, Trishelle switched her vote from CT to MJ, who was banished 2–1.",
+    "card_numbers": [2, 5],
+    "omitted_claim": "MJ wanted the tie to force a revote.",
+    "omission_reason": "MJ said she hoped the tie would spare all three players.",
+    "reason": ""
+  },
+  "revision_note": "Remove the claim of an advance agreement to target MJ from the headline and pitch. Keep MJ’s 2–1 banishment on the revote. In the leave-out field, explain why the evidence does not establish the pact. List the saved cards that support the outcome and that limit on the evidence.",
+  "expected": {
+    "vote_card": 2,
+    "evidence_gap_card": 5
+  }
+}
