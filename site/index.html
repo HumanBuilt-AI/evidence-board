@@ -125,6 +125,10 @@
     .sources li + li { margin-top: 8px; }
     .sources a { font-size: 14px; text-decoration-thickness: 1px; text-underline-offset: 3px; }
     .sources a:hover, .sources a:focus-visible { color: var(--signal); }
+    .source-breakdown { margin: 8px 0 0; }
+    .source-breakdown div { margin-top: 5px; }
+    .source-breakdown dt { display: inline; font-weight: 650; }
+    .source-breakdown dd { display: inline; margin: 0 0 0 6px; color: var(--muted); }
     main { padding-bottom: 40px; }
     .case #run-record { display: inline-block; margin-top: 6px; font-size: 13px; text-underline-offset: 3px; }
     #story-picker { max-width: min(340px, 62vw); }
@@ -363,12 +367,23 @@
       return { title, context, claims };
     }
 
-    function renderClaim(entry) {
+    // Editorial pilot for the interview card in the original comparison.
+    const interviewBreakdown = {
+      run: '48622390991',
+      url: 'https://www.theguardian.com/tv-and-radio/2014/aug/28/great-british-bake-off-ian-watters-speaks-diana-beard',
+      supports: 'Watters said he thought the ice cream had been out longer than the BBC reported and blamed the removal for the melt.',
+      limit: 'The exact time out of the freezer or whether removing it caused the melt.',
+    };
+
+    function renderClaim(entry, breakdown) {
       const node = template.content.firstElementChild.cloneNode(true);
       node.dataset.kind = evidenceTypes.get(entry.label);
       node.querySelector('.tag').textContent = entry.label;
       node.querySelector('.statement').textContent = entry.claim;
-      node.querySelector('.detail p').textContent = entry.note;
+      const note = node.querySelector('.detail p');
+      note.textContent = entry.note;
+      note.hidden = Boolean(breakdown);
+      node.open = Boolean(breakdown);
       const publishers = new Set(entry.sources.map(source => source.publisher));
       node.querySelector('.publisher').textContent = [...publishers].join(' / ');
 
@@ -381,6 +396,23 @@
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
         item.append(link);
+        if (breakdown?.url === source.url) {
+          const lines = document.createElement('dl');
+          lines.className = 'source-breakdown';
+          for (const [label, value] of [
+            ['Supports', breakdown.supports],
+            ['Doesn’t establish', breakdown.limit],
+          ]) {
+            const line = document.createElement('div');
+            const term = document.createElement('dt');
+            const description = document.createElement('dd');
+            term.textContent = label;
+            description.textContent = value;
+            line.append(term, description);
+            lines.append(line);
+          }
+          item.append(lines);
+        }
         list.append(item);
       }
       return node;
@@ -413,13 +445,19 @@
       document.querySelector('#comparison').hidden = false;
       const columns = [
         ['BBC sources', comparison.baseline],
-        ['BBC sources + Iain’s interview', comparison.expanded],
-      ].map(([label, result]) => {
+        ['BBC sources + Iain’s interview', comparison.expanded, true],
+      ].map(([label, result, expanded]) => {
         const column = document.createElement('section');
         column.className = 'comparison-column';
         const heading = document.createElement('h3');
         heading.textContent = label;
-        column.append(heading, ...readStory(result).claims.map(renderClaim));
+        const cards = readStory(result).claims.map(entry => {
+          const isInterviewCard = expanded && comparison.run === interviewBreakdown.run
+            && entry.label === 'Attributed account' && entry.sources.length === 1
+            && entry.sources[0].url === interviewBreakdown.url;
+          return renderClaim(entry, isInterviewCard ? interviewBreakdown : undefined);
+        });
+        column.append(heading, ...cards);
         return column;
       });
       document.querySelector('#comparison-results').replaceChildren(...columns);
@@ -430,7 +468,7 @@
       document.querySelector('#comparison').hidden = true;
       document.querySelector('#case-title').textContent = story.title;
       document.querySelector('#case-context').textContent = story.context;
-      claimList.replaceChildren(...story.claims.map(renderClaim));
+      claimList.replaceChildren(...story.claims.map(entry => renderClaim(entry)));
       for (const button of filters) {
         const filter = button.dataset.filter;
         const count = story.claims.filter(entry => filter === 'all' || evidenceTypes.get(entry.label) === filter).length;
@@ -493,7 +531,9 @@
       researchLink.href = board.workflowUrl;
       researchLink.hidden = false;
     }
-    picker.value = board.latest;
+    const requestedRun = 'run-' + new URLSearchParams(window.location.search).get('run');
+    picker.value = Object.hasOwn(examples, requestedRun) || Object.hasOwn(board.comparisons, requestedRun)
+      ? requestedRun : board.latest;
     picker.dispatchEvent(new Event('change'));
   </script>
 </body>
