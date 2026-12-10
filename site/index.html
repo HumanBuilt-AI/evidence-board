@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f6f7f5">
+  <meta name="theme-color" content="#f7f6f4">
   <script>
     const themeKey = 'evidence-board-theme';
     const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
@@ -16,7 +16,7 @@
     function applyTheme() {
       const dark = themePreference === 'dark' || (themePreference === 'system' && systemTheme.matches);
       document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-      document.querySelector('meta[name="theme-color"]').content = dark ? '#191e1c' : '#f6f7f5';
+      document.querySelector('meta[name="theme-color"]').content = dark ? '#141413' : '#f7f6f4';
     }
 
     applyTheme();
@@ -26,24 +26,24 @@
   <style>
     :root {
       color-scheme: light;
-      --canvas: #f6f7f5;
+      --canvas: #f7f6f4;
       --paper: #fff;
-      --subtle: #f3f5f3;
-      --hover: #f8faf9;
-      --border: #dce2de;
-      --control: #c9d2cc;
-      --ink: #202c27;
-      --muted: #506058;
-      --link: #245f53;
-      --selected: #e8f1ed;
-      --selected-border: #cbded5;
-      --primary-hover: #1c5044;
+      --subtle: #f1efec;
+      --hover: #f7f5f2;
+      --border: #e3e0da;
+      --control: #d0ccc4;
+      --ink: #18181b;
+      --muted: #62605b;
+      --link: #18181b;
+      --selected: #eae7e1;
+      --selected-border: #cbc6bc;
+      --primary-hover: #2e2d2a;
       --primary-ink: #fff;
-      --overlay: rgb(32 44 39 / .32);
-      --air: #315b4c;
-      --account: #4d536d;
-      --open: #745627;
-      --error: #9a3d36;
+      --overlay: rgb(24 24 27 / .36);
+      --air: #2b5968;
+      --account: #524b6e;
+      --open: #825521;
+      --error: #9e3730;
       --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       --mono: "SFMono-Regular", Consolas, monospace;
       --gutter: clamp(14px, 3vw, 36px);
@@ -52,24 +52,24 @@
 
     :root[data-theme="dark"] {
       color-scheme: dark;
-      --canvas: #191e1c;
-      --paper: #222825;
-      --subtle: #29312d;
-      --hover: #27302b;
-      --border: #39443e;
-      --control: #56665d;
-      --ink: #e2e9e4;
-      --muted: #aebbb3;
-      --link: #9bcebb;
-      --selected: #2b4036;
-      --selected-border: #4e6c5f;
-      --primary-hover: #b3dfce;
-      --primary-ink: #1b3229;
-      --overlay: rgb(12 15 13 / .62);
-      --air: #a6cbb3;
-      --account: #bec3df;
-      --open: #dac499;
-      --error: #f1aca3;
+      --canvas: #141413;
+      --paper: #1c1c1a;
+      --subtle: #242421;
+      --hover: #282824;
+      --border: #33322e;
+      --control: #4a4943;
+      --ink: #f0eee9;
+      --muted: #a6a39c;
+      --link: #f0eee9;
+      --selected: #2c2b27;
+      --selected-border: #4d4b44;
+      --primary-hover: #d8d4cb;
+      --primary-ink: #141413;
+      --overlay: rgb(10 10 9 / .68);
+      --air: #8ec5d6;
+      --account: #c4bce0;
+      --open: #dfc088;
+      --error: #eba097;
     }
 
     * { box-sizing: border-box; }
