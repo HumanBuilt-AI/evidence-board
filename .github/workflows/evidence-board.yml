@@ -1,0 +1,69 @@
+name: Evidence Board
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Research a new story or run the Bake Off source comparison
+        type: choice
+        options: [story, experiment]
+        default: story
+      story:
+        description: Story to research (leave blank for the Bake Off experiment)
+        type: string
+
+concurrency:
+  group: evidence-board
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - name: Generate evidence
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+          STORY_TOPIC: ${{ inputs.story }}
+          RUN_MODE: ${{ inputs.mode }}
+        run: python3 scripts/board.py generate "$RUN_MODE"
+
+      - name: Build dashboard
+        run: python3 scripts/board.py build _site
+
+      - name: Save research record
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          git add "data/runs/${GITHUB_RUN_ID}.json"
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Save research run ${GITHUB_RUN_ID}"
+            git push origin HEAD:main
+          fi
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy the board
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,24 @@
+{
+  "baseline": [
+    {
+      "publisher": "BBC News",
+      "url": "https://www.bbc.co.uk/news/entertainment-arts-28964737",
+      "excerpt_type": "Paraphrase",
+      "text": "The episode showed Watters binning his melted Baked Alaska. The BBC said he was eliminated because he presented nothing to judge in the showstopper. The BBC said Beard removed the ice cream for less than a minute and that the removal was not responsible for his departure. It described extreme heat in the tent and said multiple bakers struggled to set their ice cream. The report also quotes Beard estimating that it was out for no more than 40 seconds."
+    },
+    {
+      "publisher": "BBC Media Centre",
+      "url": "https://downloads.bbc.co.uk/mediacentre/summary_aug2014.pdf#page=1",
+      "excerpt_type": "Paraphrase",
+      "text": "The BBC complaints summary records that viewers questioned Iain's elimination after another contestant was shown removing his Baked Alaska from the freezer."
+    }
+  ],
+  "added": [
+    {
+      "publisher": "The Guardian",
+      "url": "https://www.theguardian.com/tv-and-radio/2014/aug/28/great-british-bake-off-ian-watters-speaks-diana-beard",
+      "excerpt_type": "Paraphrase",
+      "text": "In a direct interview, Watters said the ice cream had already melted a little at the edges before he put it back in a freezer. He thought it had been left out for longer than the BBC's account suggested because of how much it melted. He blamed the removal for the melted result. He was making meringue before going to check the freezer and did not give an independently measured duration."
+    }
+  ]
+}

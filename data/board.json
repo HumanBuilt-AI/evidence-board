@@ -1,0 +1,118 @@
+{
+  "stories": {
+    "bake-off": {
+      "title": "The Great British Bake Off’s Baked Alaska incident",
+      "context": "2014 / Iain Watters and Diana Beard",
+      "claims": [
+        {
+          "label": "Shown on air",
+          "claim": "Iain binned his Baked Alaska and was eliminated after presenting no showstopper for judging.",
+          "note": "BBC News describes the broadcast sequence and quotes the BBC’s explanation for the judges’ decision.",
+          "sources": [
+            {
+              "publisher": "BBC News",
+              "title": "BBC News report",
+              "url": "https://www.bbc.co.uk/news/entertainment-arts-28964737"
+            }
+          ]
+        },
+        {
+          "label": "Attributed account",
+          "claim": "Diana said she removed the ice cream because she believed the freezer was for her group. She denied sabotage and said it was out for at most 40 seconds.",
+          "note": "BBC News quotes Diana’s estimate and denial. The Guardian quotes her account of who was told to use the freezer.",
+          "sources": [
+            {
+              "publisher": "BBC News",
+              "title": "BBC News report",
+              "url": "https://www.bbc.co.uk/news/entertainment-arts-28964737"
+            },
+            {
+              "publisher": "The Guardian",
+              "title": "Diana’s account in The Guardian",
+              "url": "https://www.theguardian.com/tv-and-radio/2014/aug/28/diana-beard-quit-bake-off-smell-taste"
+            }
+          ]
+        },
+        {
+          "label": "Attributed account",
+          "claim": "Iain said he thought the ice cream had been out longer and that its removal caused it to melt.",
+          "note": "Iain told The Guardian the ice cream had already softened slightly before he put it back in the freezer. The interview records his recollection and his inference about the melt.",
+          "sources": [
+            {
+              "publisher": "The Guardian",
+              "title": "Iain’s Guardian interview",
+              "url": "https://www.theguardian.com/tv-and-radio/2014/aug/28/great-british-bake-off-ian-watters-speaks-diana-beard"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved",
+          "claim": "How long was the ice cream out, and did removing it cause it to melt?",
+          "note": "The BBC said it was out for less than a minute and the removal did not determine Iain’s elimination. Iain believed it had been out longer. The duration and cause of the melt remain disputed.",
+          "sources": [
+            {
+              "publisher": "BBC News",
+              "title": "BBC News report",
+              "url": "https://www.bbc.co.uk/news/entertainment-arts-28964737"
+            },
+            {
+              "publisher": "The Guardian",
+              "title": "Iain’s Guardian interview",
+              "url": "https://www.theguardian.com/tv-and-radio/2014/aug/28/great-british-bake-off-ian-watters-speaks-diana-beard"
+            }
+          ]
+        }
+      ]
+    },
+    "oscars": {
+      "title": "The Oscars Best Picture mix-up",
+      "context": "2017 / La La Land and Moonlight",
+      "claims": [
+        {
+          "label": "Shown on air",
+          "claim": "Faye Dunaway announced La La Land. During the acceptance speeches, producer Jordan Horowitz announced that Moonlight had won.",
+          "note": "ABC’s transcript records the initial announcement and Horowitz’s correction on stage.",
+          "sources": [
+            {
+              "publisher": "ABC",
+              "title": "Broadcast transcript",
+              "url": "https://abc.com/news/c715d9cd-ee8a-41bb-a94b-145f89178d13/category/3590742"
+            }
+          ]
+        },
+        {
+          "label": "Attributed account",
+          "claim": "PwC said the presenters had been handed an envelope for the wrong category.",
+          "note": "The Academy published the accounting firm’s own account of the handoff.",
+          "sources": [
+            {
+              "publisher": "PwC via the Academy",
+              "title": "PwC’s statement",
+              "url": "https://www.oscars.org/news/statement-pricewaterhousecoopers"
+            }
+          ]
+        },
+        {
+          "label": "Unresolved",
+          "claim": "Did the envelope design contribute to the mix-up?",
+          "note": "The Los Angeles Times raised the design as a possible factor. PwC’s initial statement confirmed the wrong envelope was handed over and said the firm was investigating how it happened.",
+          "sources": [
+            {
+              "publisher": "Los Angeles Times",
+              "title": "Coverage of the envelope design",
+              "url": "https://www.latimes.com/entertainment/la-oscars-2017-89th-academy-awards-updates-20170226-htmlstory.html"
+            },
+            {
+              "publisher": "PwC via the Academy",
+              "title": "PwC’s statement",
+              "url": "https://www.oscars.org/news/statement-pricewaterhousecoopers"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "latest": "bake-off",
+  "comparison": null,
+  "workflowUrl": null
+}
