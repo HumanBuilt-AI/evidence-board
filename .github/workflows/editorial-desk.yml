@@ -1,0 +1,23 @@
+name: Editorial Desk
+run-name: Editorial Desk for saved run ${{ inputs.run_id }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Saved run ID from the Evidence Board
+        required: true
+        type: string
+
+jobs:
+  editorial:
+    uses: ./.github/workflows/evidence-board.yml
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    with:
+      mode: editorial
+      editorial_run_id: ${{ inputs.run_id }}
+    secrets:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}

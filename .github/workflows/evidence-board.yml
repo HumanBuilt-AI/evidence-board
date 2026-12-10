@@ -17,6 +17,18 @@ on:
         description: Saved story run ID (Editorial Desk only)
         type: string
 
+  workflow_call:
+    inputs:
+      mode:
+        required: true
+        type: string
+      editorial_run_id:
+        required: true
+        type: string
+    secrets:
+      OPENAI_API_KEY:
+        required: true
+
 concurrency:
   group: evidence-board
   cancel-in-progress: false
@@ -33,7 +45,7 @@ jobs:
         with:
           ref: main
       - name: Generate evidence
-        if: github.event_name == 'workflow_dispatch' && inputs.mode != 'editorial'
+        if: github.event_name == 'workflow_dispatch' && (inputs.mode == 'story' || inputs.mode == 'experiment')
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
@@ -42,7 +54,7 @@ jobs:
         run: python3 scripts/board.py generate "$RUN_MODE"
 
       - name: Generate Editorial Desk pitch
-        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'editorial'
+        if: inputs.mode == 'editorial'
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
@@ -53,7 +65,7 @@ jobs:
         run: python3 scripts/board.py build _site
 
       - name: Save research record
-        if: github.event_name == 'workflow_dispatch' && inputs.mode != 'editorial'
+        if: github.event_name == 'workflow_dispatch' && (inputs.mode == 'story' || inputs.mode == 'experiment')
         run: |
           git add "data/runs/${GITHUB_RUN_ID}.json"
           if ! git diff --cached --quiet; then
@@ -62,7 +74,7 @@ jobs:
           fi
 
       - name: Save Editorial Desk result
-        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'editorial'
+        if: inputs.mode == 'editorial'
         env:
           EDITORIAL_RUN_ID: ${{ inputs.editorial_run_id }}
         run: |
@@ -90,3 +102,11 @@ jobs:
       - name: Deploy the board
         id: deployment
         uses: actions/deploy-pages@v5
+
+      - name: Link to the pitch
+        if: inputs.mode == 'editorial'
+        env:
+          BOARD_URL: ${{ steps.deployment.outputs.page_url }}
+          EDITORIAL_RUN_ID: ${{ inputs.editorial_run_id }}
+        run: |
+          printf '[Open the pitch on the Evidence Board](%s/?run=%s&v=%s)\n' "${BOARD_URL%/}" "$EDITORIAL_RUN_ID" "$GITHUB_RUN_ID" >> "$GITHUB_STEP_SUMMARY"

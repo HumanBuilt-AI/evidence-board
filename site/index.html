@@ -126,19 +126,28 @@
     .action.primary:hover { background: var(--primary-hover); }
 
     main { padding-block: 24px 48px; }
-    .intro { margin-bottom: 24px; }
+    .intro { margin-bottom: 22px; }
     .story-controls label { color: var(--muted); }
     .intro:has(#editorial-panel:not([hidden])) {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(280px, 355px);
+      grid-template-columns: minmax(0, 1fr) minmax(330px, 440px);
       gap: 16px 24px;
       align-items: start;
     }
-    .intro > .story-controls { grid-column: 1 / -1; }
+    .intro > .story-controls {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: max-content minmax(0, 1fr);
+      gap: 6px 10px;
+      padding: 9px 12px;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+    }
     .intro:has(#editorial-panel:not([hidden])) > .case { margin-top: 0; }
     #editorial-panel {
       min-width: 0;
-      padding: 14px 16px;
+      padding: 16px 18px;
       background: var(--paper);
       border: 1px solid var(--border);
       border-radius: 5px;
@@ -146,13 +155,31 @@
     #editorial-panel h2, #editorial-panel h3 { margin: 0; }
     #editorial-panel p { margin: 7px 0; }
     #editorial-panel p:last-child { margin-bottom: 0; }
-    #editorial-panel .editorial-meta { color: var(--muted); font-size: 12px; }
-    #editorial-cards { display: flex; flex-wrap: wrap; gap: 4px 12px; }
-    #editorial-angle { font-size: 15px; }
+    .editorial-header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; }
+    .editorial-meta, #editorial-feedback, .editorial-instructions { color: var(--muted); font-size: 12px; }
+    #editorial-panel .editorial-meta { margin: 0; }
+    #editorial-panel #editorial-angle { margin-top: 8px; font-size: 18px; line-height: 1.3; }
+    #editorial-cards { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; margin-top: 12px; }
+    #editorial-cards a {
+      padding: 2px 7px;
+      color: var(--link);
+      background: var(--selected);
+      border: 1px solid var(--selected-border);
+      border-radius: 4px;
+      font-size: 12px;
+    }
+    #editorial-panel #editorial-omission {
+      margin-top: 13px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    #editorial-omission strong { display: block; margin-bottom: 3px; }
+    #editorial-workflow { display: inline-flex; align-items: center; text-decoration: none; }
+    #editorial-feedback:empty { display: none; }
     @media (max-width: 760px) {
       .intro:has(#editorial-panel:not([hidden])) { grid-template-columns: minmax(0, 1fr); }
     }
-    #story-picker { min-width: min(260px, 100%); max-width: min(100%, 500px); }
+    #story-picker { width: 100%; min-width: 0; max-width: 680px; text-overflow: ellipsis; }
     .case { margin-top: 17px; }
     .case h2 {
       margin: 0 0 5px;
@@ -176,7 +203,10 @@
       border-bottom: 1px solid var(--border);
     }
     .toolbar h2 { margin: 0; font-size: 14px; }
-    #review-panel { margin-bottom: 18px; }
+    #review-panel { margin-top: 16px; }
+    .review-disclosure { padding: 10px 14px; cursor: pointer; }
+    #review-panel[open] > .review-disclosure { border-bottom: 1px solid var(--border); }
+    .claim-number { display: block; margin-bottom: 2px; color: var(--muted); font: 11px var(--mono); }
     .review-toolbar { align-items: center; }
     .review-verdict { display: flex; align-items: center; gap: 5px 9px; flex-wrap: wrap; border: 0; margin: 0; padding: 0; }
     .review-verdict legend { padding: 0; margin: 0 0 3px; color: var(--muted); }
@@ -357,19 +387,22 @@
       </section>
 
       <aside id="editorial-panel" aria-labelledby="editorial-title" hidden>
-        <h2 class="label" id="editorial-title">Editorial Desk</h2>
-        <p class="editorial-meta">Saved run <code id="editorial-run"></code></p>
+        <div class="editorial-header">
+          <h2 class="label" id="editorial-title">Editorial Desk</h2>
+          <p class="editorial-meta">Run <code id="editorial-run"></code></p>
+        </div>
         <div id="editorial-result" hidden>
           <h3 id="editorial-angle"></h3>
           <p id="editorial-pitch"></p>
           <p id="editorial-cards" aria-label="Supporting evidence cards"></p>
         </div>
         <p id="editorial-status" role="status" hidden></p>
-        <p id="editorial-omission" hidden><strong>Leave out</strong> <span></span></p>
-        <p id="editorial-start" hidden>In GitHub Actions, choose <strong>Run workflow</strong>,
-          set the mode to <strong>editorial</strong>, and enter the saved run ID above.
-          <a id="editorial-workflow" target="_blank" rel="noopener">Open workflow ↗</a>
-        </p>
+        <p id="editorial-omission" hidden><strong class="label">Leave out</strong><span></span></p>
+        <div id="editorial-start" hidden>
+          <p><a class="action primary" id="editorial-workflow" target="_blank" rel="noopener">Copy run ID and open Editorial Desk ↗</a></p>
+          <p class="editorial-instructions">In GitHub, choose <strong>Run workflow</strong>, paste the ID, and submit. The finished run links back to your pitch.</p>
+          <p id="editorial-feedback" role="status"></p>
+        </div>
       </aside>
     </div>
 
@@ -379,22 +412,6 @@
         <p>Did adding Iain’s interview change the account of the timing? Did the elimination facts hold?</p>
       </div>
       <div class="comparison-grid" id="comparison-results"></div>
-    </section>
-
-    <section id="review-panel" aria-labelledby="review-title" hidden>
-      <div class="toolbar review-toolbar">
-        <h2 id="review-title">Review</h2>
-        <fieldset class="review-verdict">
-          <legend class="label">Your verdict</legend>
-          <label><input type="radio" name="run-verdict" value="not-reviewed"> Not reviewed</label>
-          <label><input type="radio" name="run-verdict" value="pass"> Pass</label>
-          <label><input type="radio" name="run-verdict" value="fail"> Fail</label>
-        </fieldset>
-        <p id="review-status" class="review-status" role="status"></p>
-      </div>
-      <p id="review-criteria" class="review-criteria"></p>
-      <p class="review-criteria">Articles that cite the same underlying evidence count as one origin per claim. Unverified origins are counted separately.</p>
-      <div id="review-origins"></div>
     </section>
 
     <section id="claim-section" aria-labelledby="claims-title">
@@ -412,6 +429,21 @@
       <div id="claims"></div>
       <p class="empty" id="empty" role="status" hidden>No claims with this label.</p>
     </section>
+    <details id="review-panel" hidden>
+      <summary class="label review-disclosure">Research review and source origins</summary>
+      <div class="toolbar review-toolbar">
+        <fieldset class="review-verdict">
+          <legend class="label">Your verdict</legend>
+          <label><input type="radio" name="run-verdict" value="not-reviewed"> Not reviewed</label>
+          <label><input type="radio" name="run-verdict" value="pass"> Pass</label>
+          <label><input type="radio" name="run-verdict" value="fail"> Fail</label>
+        </fieldset>
+        <p id="review-status" class="review-status" role="status"></p>
+      </div>
+      <p id="review-criteria" class="review-criteria"></p>
+      <p class="review-criteria">Articles that cite the same underlying evidence count as one origin per claim. Unverified origins are counted separately.</p>
+      <div id="review-origins"></div>
+    </details>
   </main>
 
   <template id="claim-template">
@@ -613,6 +645,22 @@
     let reviewKey;
     const editorialPanel = document.querySelector('#editorial-panel');
     const editorialCards = document.querySelector('#editorial-cards');
+    const editorialRun = document.querySelector('#editorial-run');
+    const editorialWorkflow = document.querySelector('#editorial-workflow');
+    const editorialFeedback = document.querySelector('#editorial-feedback');
+    if (board.repositoryUrl) {
+      editorialWorkflow.href = board.repositoryUrl + '/actions/workflows/editorial-desk.yml';
+    }
+
+    editorialWorkflow.addEventListener('click', async () => {
+      const runId = editorialRun.textContent;
+      try {
+        await navigator.clipboard.writeText(runId);
+        editorialFeedback.textContent = 'Copied run ' + runId + '.';
+      } catch {
+        editorialFeedback.textContent = 'Copy run ' + runId + ' from the panel and paste it into GitHub.';
+      }
+    });
     const reviewPanel = document.querySelector('#review-panel');
     const reviewStatus = document.querySelector('#review-status');
     const reviewInputs = [...reviewPanel.querySelectorAll('input[name="run-verdict"]')];
@@ -622,7 +670,12 @@
       return 'evidence-board-verdict:' + window.location.pathname + ':' + key;
     }
 
+    function displayText(value) {
+      return value.replace(/\s*\(\[[^\]]+\]\(https?:\/\/[^\s)]+\)\)/g, '');
+    }
+
     function showReview(story, key) {
+      reviewPanel.open = false;
       reviewPanel.hidden = !story || !/^run-[0-9]+$/.test(key);
       if (reviewPanel.hidden) return;
       reviewKey = verdictKey(key);
@@ -655,7 +708,7 @@
         count.textContent = groups.length
           ? traced + (traced === 1 ? ' origin' : ' origins') + (unverified ? ' · ' + unverified + ' unverified' : '')
           : 'Origins not recorded';
-        header.append(count, claim.claim.replace(/\s*\(\[[^\]]+\]\(https?:\/\/[^\s)]+\)\)/g, ''));
+        header.append(count, displayText(claim.claim));
         const list = document.createElement('ul');
         list.className = 'origin-list';
         if (!groups.length) {
@@ -782,7 +835,7 @@
       const node = template.content.firstElementChild.cloneNode(true);
       node.dataset.kind = evidenceTypes.get(entry.label);
       node.querySelector('.tag').textContent = entry.label;
-      node.querySelector('.statement').textContent = entry.claim;
+      node.querySelector('.statement').textContent = displayText(entry.claim);
       const note = node.querySelector('.detail p');
       note.textContent = entry.note;
       note.hidden = !entry.note || Boolean(breakdown);
@@ -839,17 +892,21 @@
       const run = key.match(/^run-([0-9]+)$/);
       editorialPanel.hidden = !run || !Object.hasOwn(examples, key);
       if (editorialPanel.hidden) return;
-      document.querySelector('#editorial-run').textContent = run[1];
+      editorialRun.textContent = run[1];
+      editorialFeedback.textContent = '';
       const result = board.editorial?.[key];
       const pitched = result?.status === 'pitch';
       const status = document.querySelector('#editorial-status');
-      status.hidden = pitched || Boolean(!result && board.workflowUrl);
+      status.hidden = pitched;
       status.textContent = result?.reason || 'No Editorial Desk result yet.';
       document.querySelector('#editorial-result').hidden = !pitched;
       document.querySelector('#editorial-angle').textContent = result?.angle ?? '';
       document.querySelector('#editorial-pitch').textContent = pitched
         ? result.pitch_first_sentence + ' ' + result.pitch_second_sentence : '';
-      editorialCards.replaceChildren(...(pitched ? result.card_numbers : []).map(number => {
+      const evidenceLabel = document.createElement('span');
+      evidenceLabel.className = 'label';
+      evidenceLabel.textContent = 'Evidence';
+      editorialCards.replaceChildren(evidenceLabel, ...(pitched ? result.card_numbers : []).map(number => {
         const link = document.createElement('a');
         link.href = '#evidence-card-' + number;
         link.textContent = 'Card ' + number;
@@ -868,8 +925,7 @@
       omission.hidden = !result?.omitted_claim;
       omission.querySelector('span').textContent = omission.hidden ? ''
         : result.omitted_claim + ' — ' + result.omission_reason;
-      document.querySelector('#editorial-start').hidden = Boolean(result || !board.workflowUrl);
-      if (board.workflowUrl) document.querySelector('#editorial-workflow').href = board.workflowUrl;
+      document.querySelector('#editorial-start').hidden = Boolean(result || !board.repositoryUrl);
     }
 
     function showRunRecord(key) {
@@ -909,10 +965,15 @@
       document.querySelector('#claim-section').hidden = false;
       document.querySelector('#comparison').hidden = true;
       document.querySelector('#case-title').textContent = story.title;
-      document.querySelector('#case-context').textContent = story.context;
+      document.querySelector('#case-context').textContent = displayText(story.context);
       claimList.replaceChildren(...story.claims.map((entry, index) => {
         const card = renderClaim(entry);
-        card.id = 'evidence-card-' + (index + 1);
+        const number = index + 1;
+        card.id = 'evidence-card-' + number;
+        const numberLabel = document.createElement('span');
+        numberLabel.className = 'claim-number';
+        numberLabel.textContent = 'Card ' + number;
+        card.querySelector('.tag').prepend(numberLabel);
         return card;
       }));
       for (const button of filters) {
@@ -974,15 +1035,20 @@
       dialog.close();
     });
 
-    for (const [key, story] of Object.entries(examples)) {
-      const name = key.startsWith('run-') ? story.title + ' · ' + key.slice(4) : story.title;
-      const option = new Option(name, key);
-      picker.insertBefore(option, importedOption);
+    const savedStories = document.createElement('optgroup');
+    savedStories.label = 'Saved research';
+    const otherStories = document.createElement('optgroup');
+    otherStories.label = 'Examples and comparisons';
+    for (const [key, story] of Object.entries(examples).reverse()) {
+      const saved = key.startsWith('run-');
+      const name = saved ? story.title + ' · ' + key.slice(4) : story.title;
+      (saved ? savedStories : otherStories).append(new Option(name, key));
     }
     for (const [key, comparison] of Object.entries(board.comparisons)) {
-      const option = new Option('Bake Off context experiment · Run ' + comparison.run, key);
-      picker.insertBefore(option, importedOption);
+      otherStories.append(new Option('Bake Off context experiment · Run ' + comparison.run, key));
     }
+    if (savedStories.children.length) picker.insertBefore(savedStories, importedOption);
+    if (otherStories.children.length) picker.insertBefore(otherStories, importedOption);
     if (board.workflowUrl) {
       const researchLink = document.querySelector('#research-link');
       researchLink.href = board.workflowUrl;
