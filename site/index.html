@@ -128,6 +128,30 @@
     main { padding-block: 24px 48px; }
     .intro { margin-bottom: 24px; }
     .story-controls label { color: var(--muted); }
+    .intro:has(#editorial-panel:not([hidden])) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(280px, 355px);
+      gap: 16px 24px;
+      align-items: start;
+    }
+    .intro > .story-controls { grid-column: 1 / -1; }
+    .intro:has(#editorial-panel:not([hidden])) > .case { margin-top: 0; }
+    #editorial-panel {
+      min-width: 0;
+      padding: 14px 16px;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+    }
+    #editorial-panel h2, #editorial-panel h3 { margin: 0; }
+    #editorial-panel p { margin: 7px 0; }
+    #editorial-panel p:last-child { margin-bottom: 0; }
+    #editorial-panel .editorial-meta { color: var(--muted); font-size: 12px; }
+    #editorial-cards { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+    #editorial-angle { font-size: 15px; }
+    @media (max-width: 760px) {
+      .intro:has(#editorial-panel:not([hidden])) { grid-template-columns: minmax(0, 1fr); }
+    }
     #story-picker { min-width: min(260px, 100%); max-width: min(100%, 500px); }
     .case { margin-top: 17px; }
     .case h2 {
@@ -331,6 +355,22 @@
           <a id="latest-run" href="./" hidden>Latest result</a>
         </div>
       </section>
+
+      <aside id="editorial-panel" aria-labelledby="editorial-title" hidden>
+        <h2 class="label" id="editorial-title">Editorial Desk</h2>
+        <p class="editorial-meta">Saved run <code id="editorial-run"></code></p>
+        <div id="editorial-result" hidden>
+          <h3 id="editorial-angle"></h3>
+          <p id="editorial-pitch"></p>
+          <p id="editorial-cards" aria-label="Supporting evidence cards"></p>
+        </div>
+        <p id="editorial-status" role="status" hidden></p>
+        <p id="editorial-omission" hidden><strong>Leave out</strong> <span></span></p>
+        <p id="editorial-start" hidden>In GitHub Actions, choose <strong>Run workflow</strong>,
+          set the mode to <strong>editorial</strong>, and enter the saved run ID above.
+          <a id="editorial-workflow" target="_blank" rel="noopener">Open workflow ↗</a>
+        </p>
+      </aside>
     </div>
 
     <section id="comparison" aria-labelledby="comparison-title" hidden>
@@ -571,6 +611,8 @@
     const message = document.querySelector('#import-message');
     let importedStory;
     let reviewKey;
+    const editorialPanel = document.querySelector('#editorial-panel');
+    const editorialCards = document.querySelector('#editorial-cards');
     const reviewPanel = document.querySelector('#review-panel');
     const reviewStatus = document.querySelector('#review-status');
     const reviewInputs = [...reviewPanel.querySelectorAll('input[name="run-verdict"]')];
@@ -793,6 +835,43 @@
       empty.hidden = visible > 0;
     }
 
+    function showEditorial(key) {
+      const run = key.match(/^run-([0-9]+)$/);
+      editorialPanel.hidden = !run || !Object.hasOwn(examples, key);
+      if (editorialPanel.hidden) return;
+      document.querySelector('#editorial-run').textContent = run[1];
+      const result = board.editorial?.[key];
+      const pitched = result?.status === 'pitch';
+      const status = document.querySelector('#editorial-status');
+      status.hidden = pitched || Boolean(!result && board.workflowUrl);
+      status.textContent = result?.reason || 'No Editorial Desk result yet.';
+      document.querySelector('#editorial-result').hidden = !pitched;
+      document.querySelector('#editorial-angle').textContent = result?.angle ?? '';
+      document.querySelector('#editorial-pitch').textContent = pitched
+        ? result.pitch_first_sentence + ' ' + result.pitch_second_sentence : '';
+      editorialCards.replaceChildren(...(pitched ? result.card_numbers : []).map(number => {
+        const link = document.createElement('a');
+        link.href = '#evidence-card-' + number;
+        link.textContent = 'Card ' + number;
+        link.addEventListener('click', event => {
+          if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          applyFilter(filters[0]);
+          const card = claimList.children[number - 1];
+          card.open = true;
+          card.querySelector('summary').focus();
+          card.scrollIntoView({ block: 'nearest' });
+        });
+        return link;
+      }));
+      const omission = document.querySelector('#editorial-omission');
+      omission.hidden = !result?.omitted_claim;
+      omission.querySelector('span').textContent = omission.hidden ? ''
+        : result.omitted_claim + ' — ' + result.omission_reason;
+      document.querySelector('#editorial-start').hidden = Boolean(result || !board.workflowUrl);
+      if (board.workflowUrl) document.querySelector('#editorial-workflow').href = board.workflowUrl;
+    }
+
     function showRunRecord(key) {
       const link = document.querySelector('#run-record');
       const run = key.match(/^run-([0-9]+)$/);
@@ -831,7 +910,11 @@
       document.querySelector('#comparison').hidden = true;
       document.querySelector('#case-title').textContent = story.title;
       document.querySelector('#case-context').textContent = story.context;
-      claimList.replaceChildren(...story.claims.map(entry => renderClaim(entry)));
+      claimList.replaceChildren(...story.claims.map((entry, index) => {
+        const card = renderClaim(entry);
+        card.id = 'evidence-card-' + (index + 1);
+        return card;
+      }));
       for (const button of filters) {
         const filter = button.dataset.filter;
         const count = story.claims.filter(entry => filter === 'all' || evidenceTypes.get(entry.label) === filter).length;
@@ -854,6 +937,7 @@
         showReview(story, key);
       }
       showRunRecord(key);
+      showEditorial(key);
       const url = new URL(window.location.href);
       if (key.startsWith('run-')) url.searchParams.set('run', key.slice(4));
       else url.searchParams.delete('run');
@@ -884,6 +968,7 @@
       renderStory(story);
       showReview(null, 'imported');
       showRunRecord('imported');
+      showEditorial('imported');
       message.textContent = '';
       input.removeAttribute('aria-invalid');
       dialog.close();

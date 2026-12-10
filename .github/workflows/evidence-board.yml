@@ -6,12 +6,15 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Research a new story or run the Bake Off source comparison
+        description: Choose research, the Bake Off comparison, or Editorial Desk
         type: choice
-        options: [story, experiment]
+        options: [story, experiment, editorial]
         default: story
       story:
         description: Story to research (leave blank for the Bake Off experiment)
+        type: string
+      editorial_run_id:
+        description: Saved story run ID (Editorial Desk only)
         type: string
 
 concurrency:
@@ -30,7 +33,7 @@ jobs:
         with:
           ref: main
       - name: Generate evidence
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch' && inputs.mode != 'editorial'
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
@@ -38,15 +41,35 @@ jobs:
           RUN_MODE: ${{ inputs.mode }}
         run: python3 scripts/board.py generate "$RUN_MODE"
 
+      - name: Generate Editorial Desk pitch
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'editorial'
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+          EDITORIAL_RUN_ID: ${{ inputs.editorial_run_id }}
+        run: python3 scripts/editorial.py
+
       - name: Build dashboard
         run: python3 scripts/board.py build _site
 
       - name: Save research record
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch' && inputs.mode != 'editorial'
         run: |
           git add "data/runs/${GITHUB_RUN_ID}.json"
           if ! git diff --cached --quiet; then
             git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Save research run ${GITHUB_RUN_ID}"
+            git push origin HEAD:main
+          fi
+
+      - name: Save Editorial Desk result
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'editorial'
+        env:
+          EDITORIAL_RUN_ID: ${{ inputs.editorial_run_id }}
+        run: |
+          run_id="$EDITORIAL_RUN_ID"
+          git add "data/editorial/${run_id}.json"
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Save Editorial Desk result for ${run_id}"
             git push origin HEAD:main
           fi
 
