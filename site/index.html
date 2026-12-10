@@ -74,37 +74,130 @@
 
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
+    ::selection { background: var(--selected); color: var(--ink); }
     body { margin: 0; background: var(--canvas); color: var(--ink); font: 14px/1.55 var(--sans); }
     button, select, textarea { font: inherit; }
-    a { color: var(--link); text-underline-offset: 3px; }
+    a { color: var(--link); text-underline-offset: 3px; text-decoration-thickness: 1px; }
     :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
-    .frame { width: min(100% - 2 * var(--gutter), 1260px); margin-inline: auto; }
-    .label { font-size: 12px; font-weight: 600; }
+    .frame { width: min(100% - 2 * var(--gutter), 1320px); margin-inline: auto; }
+    .label { font-size: 12px; font-weight: 600; letter-spacing: .01em; }
+    .mono-num { font: 12px var(--mono); font-variant-numeric: tabular-nums; }
+
     .masthead { background: var(--paper); border-bottom: 1px solid var(--border); }
-    .masthead-inner, .story-controls, .actions {
+    .masthead-inner, .actions { display: flex; align-items: center; flex-wrap: wrap; }
+    .masthead-inner { justify-content: space-between; gap: 10px 20px; padding-block: 11px; }
+    .brand { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+    .masthead h1 { margin: 0; font-size: 16px; font-weight: 680; letter-spacing: -.025em; }
+    .brand-tag { color: var(--muted); font-size: 12px; }
+    .actions { gap: 8px; }
+
+    select, .action, textarea {
+      color: var(--ink);
+      background: var(--paper);
+      border: 1px solid var(--control);
+      border-radius: 6px;
+    }
+    select, .action { min-height: 32px; padding: 4px 10px; cursor: pointer; font-size: 13px; }
+    select:hover, .action:hover { background: var(--hover); }
+    .action.ghost { border-color: transparent; background: transparent; color: var(--muted); }
+    .action.ghost:hover { background: var(--subtle); color: var(--ink); }
+    #research-link { display: inline-flex; align-items: center; text-decoration: none; }
+    .action.primary { background: var(--link); border-color: var(--link); color: var(--primary-ink); }
+    .action.primary:hover { background: var(--primary-hover); }
+
+    main { padding-block: 20px 56px; }
+    .story-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+      margin-bottom: 18px;
+    }
+    .story-controls {
       display: flex;
       align-items: center;
-      flex-wrap: wrap;
+      flex: 1 1 360px;
+      gap: 10px;
+      min-width: 0;
     }
-    .masthead-inner { justify-content: space-between; gap: 10px 20px; padding-block: 12px; }
-    .masthead h1 { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: -.025em; }
-    .board-identity { display: flex; align-items: center; gap: 9px 15px; flex-wrap: wrap; }
-    .avatar-button { display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; }
+    .story-controls label { color: var(--muted); white-space: nowrap; }
+    #story-picker { width: 100%; min-width: 0; max-width: 640px; text-overflow: ellipsis; }
+    .story-links { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; font-size: 12px; color: var(--muted); }
+    .run-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 8px;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--muted);
+    }
+
+    .case { margin-bottom: 20px; }
+    .case h2 {
+      margin: 0 0 6px;
+      font-size: clamp(22px, 2.5vw, 30px);
+      font-weight: 660;
+      line-height: 1.18;
+      letter-spacing: -.03em;
+      text-wrap: balance;
+      overflow-wrap: anywhere;
+    }
+    .case-context { max-width: 78ch; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
+
+    .workbench {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(350px, 0.95fr);
+      gap: 20px;
+      align-items: start;
+    }
+    .workbench:has(#editorial-panel[hidden]) { grid-template-columns: minmax(0, 1fr); }
+    .workbench-main, .workbench-side { min-width: 0; }
+
+    .panel { background: var(--paper); border: 1px solid var(--border); border-radius: 8px; }
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .agent-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 3px 8px 3px 3px;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+      text-align: left;
+    }
+    .agent-trigger:hover { background: var(--subtle); border-color: var(--border); }
+    .agent-heading { display: flex; flex-direction: column; gap: 1px; line-height: 1.2; }
+    .agent-step { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; }
+    .agent-heading h2 { margin: 0; font-size: 15px; font-weight: 650; }
+
     .avatar-tile {
       display: inline-grid;
       flex: none;
-      width: 24px;
-      height: 24px;
+      width: 30px;
+      height: 30px;
       place-items: center;
       overflow: hidden;
       background: var(--selected);
       color: var(--link);
-      border-radius: 4px;
-      font: 600 10px var(--mono);
+      border-radius: 6px;
+      font: 600 11px var(--mono);
     }
     .avatar-tile img { width: 100%; height: 100%; object-fit: cover; grid-area: 1 / 1; }
     .avatar-tile span { grid-area: 1 / 1; }
-    .avatar-preview { width: 64px; height: 64px; font-size: 20px; }
+    .avatar-preview { width: 64px; height: 64px; font-size: 20px; border-radius: 8px; }
     .avatar-editor { display: flex; gap: 14px; align-items: start; margin-bottom: 11px; }
     .avatar-editor > div { min-width: 0; }
     .avatar-editor label { display: block; }
@@ -112,95 +205,185 @@
     .avatar-editor p { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
     #avatar-status { min-height: 20px; margin: 0 0 8px; color: var(--muted); }
     #avatar-status[data-error] { color: var(--error); }
-    .actions, .story-controls { gap: 8px; }
-    select, .action, textarea {
-      color: var(--ink);
-      background: var(--paper);
-      border: 1px solid var(--control);
-      border-radius: 5px;
-    }
-    select, .action { min-height: 34px; padding: 5px 10px; cursor: pointer; font-size: 13px; }
-    select:hover, .action:hover { background: var(--hover); }
-    #research-link { display: inline-flex; align-items: center; text-decoration: none; }
-    .action.primary { background: var(--link); border-color: var(--link); color: var(--primary-ink); }
-    .action.primary:hover { background: var(--primary-hover); }
 
-    main { padding-block: 24px 48px; }
-    .intro { margin-bottom: 22px; }
-    .story-controls label { color: var(--muted); }
-    .intro:has(#editorial-panel:not([hidden])) {
+    .filters { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px 16px; background: var(--subtle); border-bottom: 1px solid var(--border); }
+    .filter {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 28px;
+      padding: 3px 9px;
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      cursor: pointer;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 550;
+    }
+    .filter:hover { background: var(--paper); color: var(--ink); }
+    .filter[aria-pressed="true"] { background: var(--paper); color: var(--link); border-color: var(--selected-border); font-weight: 650; }
+    .count { font: 11px var(--mono); font-variant-numeric: tabular-nums; opacity: .85; }
+
+    .claim + .claim { border-top: 1px solid var(--border); }
+    .claim summary {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(330px, 440px);
-      gap: 16px 24px;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 6px 12px;
+      padding: 13px 16px;
+      cursor: pointer;
+      list-style: none;
       align-items: start;
     }
-    .intro > .story-controls {
-      grid-column: 1 / -1;
-      display: grid;
-      grid-template-columns: max-content minmax(0, 1fr);
+    .claim summary::-webkit-details-marker { display: none; }
+    .claim summary:hover, .claim[open] summary { background: var(--hover); }
+    .claim.is-linked { box-shadow: inset 3px 0 0 var(--link); background: var(--selected); }
+    .claim-meta {
+      grid-column: 1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
       gap: 6px 10px;
-      padding: 9px 12px;
-      background: var(--paper);
-      border: 1px solid var(--border);
-      border-radius: 5px;
     }
-    .intro:has(#editorial-panel:not([hidden])) > .case { margin-top: 0; }
-    #editorial-panel {
-      min-width: 0;
-      padding: 16px 18px;
-      background: var(--paper);
-      border: 1px solid var(--border);
-      border-radius: 5px;
+    .claim-number {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--subtle);
+      color: var(--ink);
+      font: 600 11px var(--mono);
+      font-variant-numeric: tabular-nums;
     }
-    #editorial-panel h2, #editorial-panel h3 { margin: 0; }
-    #editorial-panel p { margin: 7px 0; }
-    #editorial-panel p:last-child { margin-bottom: 0; }
-    .editorial-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 10px; }
-    .editorial-identity { display: inline-flex; align-items: center; gap: 7px; }
-    .editorial-meta, #editorial-feedback, .editorial-instructions { color: var(--muted); font-size: 12px; }
-    #editorial-panel .editorial-meta { margin: 0; }
-    #editorial-panel .editorial-angle { margin-top: 8px; font-size: 18px; line-height: 1.3; }
-    .editorial-cards { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; margin-top: 12px; }
-    .editorial-cards a {
+    .tag { color: var(--air); font-size: 12px; font-weight: 600; }
+    [data-kind="account"] .tag { color: var(--account); }
+    [data-kind="open"] .tag { color: var(--open); }
+    .publisher { color: var(--muted); font-size: 12px; font-weight: 450; }
+    .statement { grid-column: 1; line-height: 1.5; font-size: 14px; overflow-wrap: anywhere; }
+    .toggle { grid-column: 2; grid-row: 1 / 3; align-self: start; color: var(--muted); font: 15px/1.3 var(--mono); }
+    .toggle::before { content: "+"; }
+    .claim[open] .toggle::before { content: "−"; }
+
+    .detail { padding: 11px 16px 14px; background: var(--subtle); border-top: 1px solid var(--border); }
+    .detail h3 { margin: 0 0 6px; color: var(--muted); }
+    .detail p { max-width: 68ch; margin: 0 0 8px; overflow-wrap: anywhere; }
+    .sources { margin: 0; padding-left: 0; list-style: none; }
+    .sources li + li { margin-top: 9px; padding-top: 9px; border-top: 1px solid var(--border); }
+    .sources a { font-size: 13px; font-weight: 550; overflow-wrap: anywhere; }
+    .source-breakdown { margin: 5px 0 0; font-size: 13px; }
+    .source-breakdown div + div { margin-top: 3px; }
+    .source-breakdown dt { display: inline; font-weight: 650; }
+    .source-breakdown dd { display: inline; margin: 0 0 0 6px; color: var(--muted); }
+
+    #editorial-panel { position: sticky; top: 16px; }
+    .editorial-tabs {
+      display: inline-flex;
+      padding: 2px;
+      gap: 2px;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    .editorial-tab {
+      min-height: 26px;
+      padding: 2px 9px;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 550;
+      cursor: pointer;
+    }
+    .editorial-tab:hover { color: var(--ink); }
+    .editorial-tab[aria-selected="true"] { background: var(--paper); color: var(--ink); font-weight: 650; }
+    .editorial-body { padding: 15px 16px; }
+    .editorial-body > p:first-child { margin-top: 0; }
+    #editorial-versions { display: grid; gap: 12px; }
+    .editorial-version { padding: 0; border-radius: 6px; }
+    #editorial-panel[data-view="compare"] .editorial-version {
+      padding: 13px 14px;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+    }
+    #editorial-panel[data-view="compare"] .editorial-version[data-kept] {
+      background: var(--paper);
+      border-color: var(--link);
+    }
+    .editorial-version-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 10px;
+      margin-bottom: 8px;
+    }
+    .editorial-version-label {
+      display: inline-block;
       padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--subtle);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 650;
+      text-transform: uppercase;
+      letter-spacing: .03em;
+    }
+    .editorial-version[data-kept] .editorial-version-label { background: var(--selected); color: var(--link); }
+    .editorial-angle { margin: 0 0 8px; font-size: 18px; font-weight: 650; line-height: 1.28; letter-spacing: -.015em; text-wrap: balance; }
+    .editorial-pitch { margin: 0; line-height: 1.55; }
+    .editorial-cards { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 7px; margin: 12px 0 0; }
+    .editorial-cards a {
+      padding: 2px 8px;
       color: var(--link);
       background: var(--selected);
       border: 1px solid var(--selected-border);
-      border-radius: 4px;
+      border-radius: 999px;
       font-size: 12px;
+      font-weight: 550;
+      text-decoration: none;
     }
-    #editorial-panel .editorial-omission {
-      margin-top: 13px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
+    .editorial-cards a:hover { border-color: var(--link); text-decoration: underline; }
+    .editorial-omission {
+      margin: 13px 0 0;
+      padding: 10px 12px;
+      background: var(--subtle);
+      border-radius: 6px;
+      font-size: 13px;
     }
-    .editorial-omission strong { display: block; margin-bottom: 3px; }
-    #editorial-workflow { display: inline-flex; align-items: center; text-decoration: none; }
-    #editorial-panel[data-compare] { grid-column: 1 / -1; }
-    .intro:has(#editorial-panel[data-compare]) > .case { grid-column: 1 / -1; }
-    #editorial-panel[data-compare] #editorial-versions {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-      margin-top: 12px;
+    #editorial-panel[data-view="compare"] .editorial-omission { background: var(--paper); }
+    .editorial-omission strong { display: block; margin-bottom: 4px; color: var(--muted); }
+    .editorial-omission-claim { display: block; font-weight: 550; color: var(--ink); }
+    .editorial-omission-why { display: block; margin-top: 3px; color: var(--muted); }
+    .editorial-keep { min-height: 28px; padding: 2px 9px; font-size: 12px; }
+    .editorial-keep[aria-pressed="true"] {
+      background: var(--selected);
+      border-color: var(--link);
+      color: var(--link);
+      font-weight: 650;
     }
-    #editorial-panel[data-compare] .editorial-version {
-      padding: 13px;
-      border: 1px solid var(--border);
-      border-radius: 5px;
+
+    .drawer { border-top: 1px solid var(--border); }
+    .drawer > summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 10px;
+      padding: 11px 16px;
+      cursor: pointer;
+      list-style: none;
     }
-    #editorial-panel[data-compare] .editorial-version[data-kept] { border-color: var(--link); }
-    .editorial-version-label { color: var(--muted); }
-    .editorial-keep { margin-top: 6px; }
-    #request-editorial-revision { display: inline-flex; align-items: center; text-decoration: none; }
+    .drawer > summary::-webkit-details-marker { display: none; }
+    .drawer > summary:hover { background: var(--hover); }
+    .drawer-summary-meta { color: var(--muted); font-size: 12px; font-weight: 450; }
+    .drawer-body { padding: 4px 16px 15px; }
+
+    #editorial-workflow, #request-editorial-revision { display: inline-flex; align-items: center; text-decoration: none; }
     #request-editorial-revision[aria-disabled="true"] { opacity: .6; cursor: default; }
-    @media (max-width: 640px) {
-      #editorial-panel[data-compare] #editorial-versions { grid-template-columns: minmax(0, 1fr); }
-    }
-    #editorial-feedback:empty { display: none; }
-    #editorial-review { margin-top: 13px; padding-top: 10px; border-top: 1px solid var(--border); }
-    #editorial-review h3 { margin-bottom: 7px; }
-    .editorial-review-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .editorial-meta, #editorial-feedback, .editorial-instructions { color: var(--muted); font-size: 12px; }
+    #editorial-feedback:empty, #editorial-revision-feedback:empty { display: none; }
+    .editorial-review-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
     .editorial-review-actions [aria-pressed="true"] {
       border-color: var(--link);
       background: var(--selected);
@@ -217,8 +400,8 @@
       padding: 7px 9px;
       resize: vertical;
     }
-    .editorial-review-footer { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
-    #editorial-review-status { color: var(--muted); font-size: 12px; }
+    .editorial-review-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 10px; }
+    #editorial-review-status { margin: 0; color: var(--muted); font-size: 12px; }
     #clear-editorial-review {
       padding: 0;
       border: 0;
@@ -230,129 +413,57 @@
       text-underline-offset: 3px;
       cursor: pointer;
     }
-    @media (max-width: 760px) {
-      .intro:has(#editorial-panel:not([hidden])) { grid-template-columns: minmax(0, 1fr); }
-    }
-    #story-picker { width: 100%; min-width: 0; max-width: 680px; text-overflow: ellipsis; }
-    .case { margin-top: 17px; }
-    .case h2 {
-      margin: 0 0 5px;
-      font-size: clamp(20px, 2.2vw, 26px);
-      font-weight: 630;
-      line-height: 1.25;
-      letter-spacing: -.028em;
-      overflow-wrap: anywhere;
-    }
-    .case-meta { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; color: var(--muted); font-size: 13px; }
-    .case-meta p { margin: 0; }
 
-    #comparison, #claim-section, #review-panel { background: var(--paper); border: 1px solid var(--border); border-radius: 7px; }
+    #review-panel { margin-top: 16px; }
+    .review-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .review-verdict { display: flex; align-items: center; gap: 5px 9px; flex-wrap: wrap; border: 0; margin: 0; padding: 0; }
+    .review-verdict legend { padding: 0; margin: 0 0 3px; color: var(--muted); }
+    .review-verdict label { display: flex; align-items: center; gap: 4px; min-height: 28px; }
+    .review-verdict input { margin: 0; accent-color: var(--link); }
+    .review-criteria, .review-status { margin: 9px 0; color: var(--muted); font-size: 13px; }
+    .review-status { margin: 0; }
+    .origin-card { border-top: 1px solid var(--border); margin-inline: -16px; }
+    .origin-card summary { padding: 9px 16px; cursor: pointer; }
+    .origin-card summary:hover { background: var(--hover); }
+    .origin-count { margin-right: 8px; color: var(--muted); font-size: 12px; }
+    .origin-list { list-style: none; margin: 0; padding: 0 16px 10px 28px; }
+    .origin-list li + li { margin-top: 9px; }
+    .origin-list p { margin: 2px 0 0; color: var(--muted); }
+    .origin-list a { margin-right: 10px; font-size: 13px; }
+    .origin-unverified { margin-left: 7px; color: var(--open); font-size: 12px; }
+
+    #comparison { background: var(--paper); border: 1px solid var(--border); border-radius: 8px; }
     .toolbar {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
       flex-wrap: wrap;
       gap: 8px 18px;
-      padding: 11px 15px;
+      padding: 12px 16px;
       border-bottom: 1px solid var(--border);
     }
     .toolbar h2 { margin: 0; font-size: 14px; }
-    #review-panel { margin-top: 16px; }
-    .review-disclosure { padding: 10px 14px; cursor: pointer; }
-    #review-panel[open] > .review-disclosure { border-bottom: 1px solid var(--border); }
-    .claim-number { display: block; margin-bottom: 2px; color: var(--muted); font: 11px var(--mono); }
-    .review-toolbar { align-items: center; }
-    .review-verdict { display: flex; align-items: center; gap: 5px 9px; flex-wrap: wrap; border: 0; margin: 0; padding: 0; }
-    .review-verdict legend { padding: 0; margin: 0 0 3px; color: var(--muted); }
-    .review-verdict label { display: flex; align-items: center; gap: 4px; min-height: 28px; }
-    .review-verdict input { margin: 0; accent-color: var(--link); }
-    .review-criteria, .review-status { margin: 7px 15px; color: var(--muted); font-size: 13px; }
-    .review-status { margin: 0; }
-    .origin-card { border-top: 1px solid var(--border); }
-    .origin-card summary { padding: 8px 15px; cursor: pointer; }
-    .origin-card summary:hover { background: var(--hover); }
-    .origin-count { margin-right: 8px; color: var(--muted); font-size: 12px; }
-    .origin-list { list-style: none; margin: 0; padding: 0 15px 9px 28px; }
-    .origin-list li + li { margin-top: 9px; }
-    .origin-list p { margin: 2px 0 0; color: var(--muted); }
-    .origin-list a { margin-right: 10px; font-size: 13px; }
-    .origin-unverified { margin-left: 7px; color: var(--open); font-size: 12px; }
     #comparison .toolbar p { margin: 0; color: var(--muted); font-size: 13px; }
-    .filters { display: flex; flex-wrap: wrap; gap: 4px; }
-    .filter {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      min-height: 32px;
-      padding: 3px 8px;
-      color: var(--muted);
-      background: transparent;
-      border: 1px solid transparent;
-      border-radius: 4px;
-      cursor: pointer;
-      text-align: left;
-      font-size: 13px;
-    }
-    .filter:hover { background: var(--hover); }
-    .filter[aria-pressed="true"] { background: var(--selected); color: var(--link); border-color: var(--selected-border); }
-    .count { font: 11px var(--mono); font-variant-numeric: tabular-nums; }
-
-    .columns, .claim summary, .detail {
-      display: grid;
-      grid-template-columns: var(--columns);
-      gap: 12px;
-      padding-inline: 15px;
-      align-items: start;
-    }
-    .columns {
-      padding-block: 7px;
-      color: var(--muted);
-      background: var(--subtle);
-      border-bottom: 1px solid var(--border);
-    }
-    .claim + .claim { border-top: 1px solid var(--border); }
-    .claim summary { padding-block: 11px; cursor: pointer; list-style: none; }
-    .claim summary::-webkit-details-marker { display: none; }
-    .claim summary:hover, .claim[open] summary { background: var(--hover); }
-    .tag { color: var(--air); font-size: 12px; }
-    [data-kind="account"] .tag { color: var(--account); }
-    [data-kind="open"] .tag { color: var(--open); }
-    .statement, .publisher, .sources a, .detail p { overflow-wrap: anywhere; }
-    .statement { line-height: 1.48; }
-    .publisher { color: var(--muted); font-weight: 400; }
-    .toggle { justify-self: end; color: var(--muted); font: 14px/1.55 var(--mono); }
-    .toggle::before { content: "+"; }
-    .claim[open] .toggle::before { content: "−"; }
-
-    .detail { padding-block: 10px 13px; background: var(--subtle); }
-    .detail h3 { margin: 0; color: var(--muted); }
-    .detail p { max-width: 68ch; margin: 0; }
-    .sources { grid-column: 3 / -1; margin: 0; padding-left: 0; list-style: none; }
-    .sources li + li { margin-top: 6px; }
-    .sources a { font-size: 13px; }
-    .source-breakdown { margin: 7px 0 0; }
-    .source-breakdown div + div { margin-top: 5px; }
-    .source-breakdown dt { display: inline; font-weight: 650; }
-    .source-breakdown dd { display: inline; margin: 0 0 0 6px; color: var(--muted); }
-
     .comparison-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .comparison-column { min-width: 0; }
     .comparison-column + .comparison-column { border-left: 1px solid var(--border); }
     .comparison-column > h3 {
       margin: 0;
-      padding: 8px 15px;
+      padding: 9px 16px;
       background: var(--subtle);
       border-bottom: 1px solid var(--border);
       font-size: 13px;
       font-weight: 650;
     }
-    .comparison-column .claim summary { grid-template-columns: minmax(0, 1fr) auto 14px; gap: 3px 10px; }
-    .comparison-column .statement { grid-column: 1 / 3; grid-row: 2; }
-    .comparison-column .publisher { grid-column: 2; grid-row: 1; text-align: right; }
-    .comparison-column .toggle { grid-column: 3; grid-row: 1; }
-    .comparison-column .detail { grid-template-columns: minmax(0, 1fr); gap: 5px; }
-    .comparison-column .sources { grid-column: 1; }
-    .empty { padding-inline: 15px; color: var(--muted); }
+    .empty { padding: 16px; margin: 0; color: var(--muted); }
 
     .import-dialog {
       width: min(640px, 100% - 24px);
@@ -361,7 +472,7 @@
       color: var(--ink);
       background: var(--paper);
       border: 1px solid var(--border);
-      border-radius: 7px;
+      border-radius: 8px;
     }
     .import-dialog::backdrop { background: var(--overlay); }
     .import-dialog h2 { margin: 0 0 14px; font-size: 19px; }
@@ -380,126 +491,54 @@
     .message { margin: 8px 0 12px; color: var(--error); }
     .message:empty { margin: 0 0 12px; }
 
+    @media (max-width: 960px) {
+      .workbench { grid-template-columns: minmax(0, 1fr); }
+      #editorial-panel { position: static; }
+    }
     @media (max-width: 720px) {
       .comparison-grid { grid-template-columns: minmax(0, 1fr); }
       .comparison-column + .comparison-column { border-left: 0; border-top: 1px solid var(--border); }
-      .columns { display: none; }
-      #claims .claim summary { grid-template-columns: minmax(0, 1fr) 14px; gap: 4px 9px; }
-      #claims .statement, #claims .publisher { grid-column: 1; }
-      #claims .toggle { grid-column: 2; grid-row: 1; }
-      #claims .detail { grid-template-columns: minmax(0, 1fr); gap: 5px; }
-      #claims .sources { grid-column: 1; }
-    }
-    @media (max-width: 390px) {
-      .comparison-column .claim summary { grid-template-columns: minmax(0, 1fr) 14px; }
-      .comparison-column .statement { grid-column: 1; }
-      .comparison-column .publisher { grid-column: 1; grid-row: 3; text-align: left; }
-      .comparison-column .toggle { grid-column: 2; }
     }
   </style>
 </head>
 <body>
   <header class="masthead">
     <div class="masthead-inner frame">
-      <div class="board-identity">
+      <div class="brand">
         <h1>Evidence Board</h1>
-        <button class="action avatar-button" type="button" data-edit-avatar="tape-librarian" aria-haspopup="dialog" aria-label="Edit avatar for The Tape Librarian">
-          <span class="avatar-tile" aria-hidden="true">
-            <span data-avatar-fallback="tape-librarian" hidden>TL</span>
-            <img data-agent-avatar="tape-librarian" src="./assets/tape-librarian.webp" alt="">
-          </span>
-          <span>The Tape Librarian</span>
-        </button>
-        <button class="action avatar-button" type="button" data-edit-avatar="editorial-desk" aria-haspopup="dialog" aria-label="Edit avatar for Editorial Desk">
-          <span class="avatar-tile" aria-hidden="true">
-            <span data-avatar-fallback="editorial-desk" hidden>ED</span>
-            <img data-agent-avatar="editorial-desk" src="./assets/editorial-desk.webp" alt="">
-          </span>
-          <span>Editorial Desk</span>
-        </button>
+        <span class="brand-tag">Receipts first, then the cut</span>
       </div>
       <div class="actions">
+        <a class="action ghost" id="research-link" target="_blank" rel="noopener" hidden>New run ↗</a>
+        <button class="action ghost" type="button" id="open-import">Import JSON</button>
         <select id="theme-picker" aria-label="Color theme">
           <option value="system">System theme</option>
           <option value="light">Light</option>
           <option value="dark">Dark</option>
         </select>
-        <a class="action" id="research-link" target="_blank" rel="noopener" hidden>New run ↗</a>
-        <button class="action" type="button" id="open-import">Import claims</button>
       </div>
     </div>
   </header>
 
   <main class="frame">
-    <div class="intro">
+    <div class="story-bar">
       <div class="story-controls">
         <label class="label" for="story-picker">Story</label>
         <select id="story-picker">
           <option value="imported" hidden>Imported story</option>
         </select>
       </div>
-      <section class="case" aria-labelledby="case-title">
-        <h2 id="case-title"></h2>
-        <div class="case-meta">
-          <p id="case-context"></p>
-          <a id="run-record" hidden>View run record ↗</a>
-          <a id="latest-run" href="./" hidden>Latest result</a>
-        </div>
-      </section>
-
-      <aside id="editorial-panel" aria-labelledby="editorial-title" hidden>
-        <div class="editorial-header">
-          <div class="editorial-identity">
-            <span class="avatar-tile" aria-hidden="true">
-              <span data-avatar-fallback="editorial-desk" hidden>ED</span>
-              <img data-agent-avatar="editorial-desk" src="./assets/editorial-desk.webp" alt="">
-            </span>
-            <h2 class="label" id="editorial-title">Editorial Desk</h2>
-          </div>
-          <p class="editorial-meta">Run <code id="editorial-run"></code></p>
-        </div>
-        <div id="editorial-versions" hidden></div>
-        <p id="editorial-status" role="status" hidden></p>
-        <p id="editorial-revision-status" role="status" hidden></p>
-        <section id="editorial-review" aria-labelledby="editorial-review-title" hidden>
-          <h3 class="label" id="editorial-review-title">Your editorial review</h3>
-          <div class="editorial-review-actions" role="group" aria-labelledby="editorial-review-title">
-            <button class="action" type="button" data-editorial-choice="use" aria-pressed="false">Use this angle</button>
-            <button class="action" type="button" data-editorial-choice="revise" aria-pressed="false"
-              aria-controls="editorial-revision">Needs revision</button>
-          </div>
-          <div id="editorial-revision" hidden>
-            <label class="label" for="editorial-reason">Reason for revision</label>
-            <select id="editorial-reason">
-              <option value="">Choose a reason (optional)</option>
-              <option value="factual-correction">Factual correction</option>
-              <option value="evidence-gap">Evidence gap</option>
-              <option value="framing">Framing</option>
-            </select>
-            <label class="label" id="editorial-note-label" for="editorial-review-note">What should change?</label>
-            <textarea id="editorial-review-note" rows="2" maxlength="500"></textarea>
-            <div id="editorial-revision-request" hidden>
-              <p><a class="action primary" id="request-editorial-revision" target="_blank" rel="noopener"
-                aria-disabled="true">Copy note and open Editorial Desk ↗</a></p>
-              <p class="editorial-instructions">In GitHub, enter the run ID above and paste the note into
-                <strong>Revision note</strong>. Use the finished run’s link to compare both versions.
-                Submit only notes you’re comfortable sharing in the public workflow.</p>
-              <p id="editorial-revision-feedback" role="status"></p>
-            </div>
-          </div>
-          <div class="editorial-review-footer">
-            <p id="editorial-review-status" role="status"></p>
-            <button type="button" id="clear-editorial-review" hidden>Clear review</button>
-            <button class="action" type="button" id="export-editorial-examples" hidden disabled>Export review examples</button>
-          </div>
-        </section>
-        <div id="editorial-start" hidden>
-          <p><a class="action primary" id="editorial-workflow" target="_blank" rel="noopener">Copy run ID and open Editorial Desk ↗</a></p>
-          <p class="editorial-instructions">In GitHub, choose <strong>Run workflow</strong>, paste the ID, and submit. The finished run links back to your pitch.</p>
-          <p id="editorial-feedback" role="status"></p>
-        </div>
-      </aside>
+      <div class="story-links">
+        <span class="run-pill" id="run-pill" hidden>Run <code class="mono-num" id="editorial-run"></code></span>
+        <a id="run-record" hidden>View run record ↗</a>
+        <a id="latest-run" href="./" hidden>Latest result</a>
+      </div>
     </div>
+
+    <section class="case" aria-labelledby="case-title">
+      <h2 id="case-title"></h2>
+      <p class="case-context" id="case-context"></p>
+    </section>
 
     <section id="comparison" aria-labelledby="comparison-title" hidden>
       <div class="toolbar">
@@ -509,59 +548,153 @@
       <div class="comparison-grid" id="comparison-results"></div>
     </section>
 
-    <section id="claim-section" aria-labelledby="claims-title">
-      <div class="toolbar">
-        <h2 class="label" id="claims-title">Key claims</h2>
-        <div class="filters" role="group" aria-label="Filter by evidence label">
-          <button class="filter" type="button" data-filter="all" aria-pressed="true">All <span class="count label"></span></button>
-          <button class="filter" type="button" data-filter="air" aria-pressed="false">Shown on air <span class="count label"></span></button>
-          <button class="filter" type="button" data-filter="account" aria-pressed="false">Attributed account <span class="count label"></span></button>
-          <button class="filter" type="button" data-filter="open" aria-pressed="false">Unresolved <span class="count label"></span></button>
-        </div>
-      </div>
-      <div class="columns label" aria-hidden="true"><span>Evidence label</span><span>Claim</span><span>Source</span></div>
+    <div class="workbench" id="workbench">
+      <div class="workbench-main">
+        <section class="panel" id="claim-section" aria-labelledby="claims-title">
+          <div class="panel-header">
+            <button class="agent-trigger" type="button" data-edit-avatar="tape-librarian" aria-haspopup="dialog" aria-label="Edit avatar for The Tape Librarian">
+              <span class="avatar-tile" aria-hidden="true">
+                <span data-avatar-fallback="tape-librarian" hidden>TL</span>
+                <img data-agent-avatar="tape-librarian" src="./assets/tape-librarian.webp" alt="">
+              </span>
+              <span class="agent-heading">
+                <span class="agent-step">1 · The Tape Librarian</span>
+                <h2 id="claims-title">Verified receipts</h2>
+              </span>
+            </button>
+          </div>
+          <div class="filters" role="group" aria-label="Filter by evidence label">
+            <button class="filter" type="button" data-filter="all" aria-pressed="true">All <span class="count"></span></button>
+            <button class="filter" type="button" data-filter="air" aria-pressed="false">Shown on air <span class="count"></span></button>
+            <button class="filter" type="button" data-filter="account" aria-pressed="false">Attributed account <span class="count"></span></button>
+            <button class="filter" type="button" data-filter="open" aria-pressed="false">Unresolved <span class="count"></span></button>
+          </div>
+          <div id="claims"></div>
+          <p class="empty" id="empty" role="status" hidden>No claims with this label.</p>
+        </section>
 
-      <div id="claims"></div>
-      <p class="empty" id="empty" role="status" hidden>No claims with this label.</p>
-    </section>
-    <details id="review-panel" hidden>
-      <summary class="label review-disclosure">Research review and source origins</summary>
-      <div class="toolbar review-toolbar">
-        <fieldset class="review-verdict">
-          <legend class="label">Your verdict</legend>
-          <label><input type="radio" name="run-verdict" value="not-reviewed"> Not reviewed</label>
-          <label><input type="radio" name="run-verdict" value="pass"> Pass</label>
-          <label><input type="radio" name="run-verdict" value="fail"> Fail</label>
-        </fieldset>
-        <p id="review-status" class="review-status" role="status"></p>
+        <details class="panel drawer" id="review-panel" hidden>
+          <summary>
+            <span class="label">Research review &amp; source origins</span>
+            <span class="drawer-summary-meta" id="review-summary-meta">Not reviewed</span>
+          </summary>
+          <div class="drawer-body">
+            <div class="review-toolbar">
+              <fieldset class="review-verdict">
+                <legend class="label">Your verdict</legend>
+                <label><input type="radio" name="run-verdict" value="not-reviewed"> Not reviewed</label>
+                <label><input type="radio" name="run-verdict" value="pass"> Pass</label>
+                <label><input type="radio" name="run-verdict" value="fail"> Fail</label>
+              </fieldset>
+              <p id="review-status" class="review-status" role="status"></p>
+            </div>
+            <p id="review-criteria" class="review-criteria"></p>
+            <p class="review-criteria">Articles that cite the same underlying evidence count as one origin per claim. Unverified origins are counted separately.</p>
+            <div id="review-origins"></div>
+          </div>
+        </details>
       </div>
-      <p id="review-criteria" class="review-criteria"></p>
-      <p class="review-criteria">Articles that cite the same underlying evidence count as one origin per claim. Unverified origins are counted separately.</p>
-      <div id="review-origins"></div>
-    </details>
+
+      <aside class="panel workbench-side" id="editorial-panel" aria-labelledby="editorial-title" hidden>
+        <div class="panel-header">
+          <button class="agent-trigger" type="button" data-edit-avatar="editorial-desk" aria-haspopup="dialog" aria-label="Edit avatar for Editorial Desk">
+            <span class="avatar-tile" aria-hidden="true">
+              <span data-avatar-fallback="editorial-desk" hidden>ED</span>
+              <img data-agent-avatar="editorial-desk" src="./assets/editorial-desk.webp" alt="">
+            </span>
+            <span class="agent-heading">
+              <span class="agent-step">2 · Editorial Desk</span>
+              <h2 id="editorial-title">Story pitch</h2>
+            </span>
+          </button>
+          <div class="editorial-tabs" id="editorial-tabs" role="tablist" aria-label="Pitch version" hidden>
+            <button class="editorial-tab" type="button" role="tab" data-editorial-tab="revised" aria-selected="true">Revised</button>
+            <button class="editorial-tab" type="button" role="tab" data-editorial-tab="original" aria-selected="false">Original</button>
+            <button class="editorial-tab" type="button" role="tab" data-editorial-tab="compare" aria-selected="false">Compare</button>
+          </div>
+        </div>
+
+        <div class="editorial-body">
+          <div id="editorial-versions" hidden></div>
+          <p id="editorial-status" role="status" hidden></p>
+          <p id="editorial-revision-status" role="status" hidden></p>
+          <div id="editorial-start" hidden>
+            <p><a class="action primary" id="editorial-workflow" target="_blank" rel="noopener">Copy run ID and open Editorial Desk ↗</a></p>
+            <p class="editorial-instructions">In GitHub, choose <strong>Run workflow</strong>, paste the ID, and submit. The finished run links back to your pitch.</p>
+            <p id="editorial-feedback" role="status"></p>
+          </div>
+        </div>
+
+        <details class="drawer" id="editorial-review" hidden>
+          <summary>
+            <span class="label" id="editorial-review-title">Review &amp; steer</span>
+            <span class="drawer-summary-meta" id="editorial-review-summary">Not reviewed</span>
+          </summary>
+          <div class="drawer-body">
+            <div class="editorial-review-actions" role="group" aria-labelledby="editorial-review-title">
+              <button class="action" type="button" data-editorial-choice="use" aria-pressed="false">Use this angle</button>
+              <button class="action" type="button" data-editorial-choice="revise" aria-pressed="false"
+                aria-controls="editorial-revision">Needs revision</button>
+            </div>
+            <div id="editorial-revision" hidden>
+              <label class="label" for="editorial-reason">Reason for revision</label>
+              <select id="editorial-reason">
+                <option value="">Choose a reason (optional)</option>
+                <option value="factual-correction">Factual correction</option>
+                <option value="evidence-gap">Evidence gap</option>
+                <option value="framing">Framing</option>
+              </select>
+              <label class="label" id="editorial-note-label" for="editorial-review-note">What should change?</label>
+              <textarea id="editorial-review-note" rows="2" maxlength="500"></textarea>
+              <div id="editorial-revision-request" hidden>
+                <p><a class="action primary" id="request-editorial-revision" target="_blank" rel="noopener"
+                  aria-disabled="true">Copy note and open Editorial Desk ↗</a></p>
+                <p class="editorial-instructions">In GitHub, enter the run ID above and paste the note into
+                  <strong>Revision note</strong>. Use the finished run’s link to compare both versions.
+                  Submit only notes you’re comfortable sharing in the public workflow.</p>
+                <p id="editorial-revision-feedback" role="status"></p>
+              </div>
+            </div>
+            <div class="editorial-review-footer">
+              <p id="editorial-review-status" role="status"></p>
+              <button type="button" id="clear-editorial-review" hidden>Clear review</button>
+              <button class="action" type="button" id="export-editorial-examples" hidden disabled>Export review examples</button>
+            </div>
+          </div>
+        </details>
+      </aside>
+    </div>
   </main>
 
   <template id="editorial-version-template">
     <article class="editorial-version">
-      <p class="label editorial-version-label" hidden></p>
+      <div class="editorial-version-bar" hidden>
+        <span class="editorial-version-label"></span>
+        <button class="action editorial-keep" type="button" aria-pressed="false" hidden></button>
+      </div>
       <h3 class="editorial-angle"></h3>
       <p class="editorial-pitch"></p>
       <p class="editorial-cards" aria-label="Supporting evidence cards"></p>
-      <p class="editorial-omission"><strong class="label">Leave out</strong><span></span></p>
-      <button class="action editorial-keep" type="button" aria-pressed="false" hidden></button>
+      <p class="editorial-omission">
+        <strong class="label">Leave out</strong>
+        <span class="editorial-omission-claim"></span>
+        <span class="editorial-omission-why"></span>
+      </p>
     </article>
   </template>
 
   <template id="claim-template">
     <details class="claim">
       <summary>
-        <span class="tag label"></span>
+        <div class="claim-meta">
+          <span class="tag"></span>
+          <span class="publisher"></span>
+        </div>
         <span class="statement"></span>
-        <span class="publisher label"></span>
         <span class="toggle" aria-hidden="true"></span>
       </summary>
       <div class="detail">
-        <h3 class="label">Source note</h3>
+        <h3 class="label">Sources &amp; limits</h3>
         <p></p>
         <ul class="sources"></ul>
       </div>
@@ -798,6 +931,8 @@
     let importedStory;
     let reviewKey;
     const editorialPanel = document.querySelector('#editorial-panel');
+    const editorialTabs = document.querySelector('#editorial-tabs');
+    const editorialTabButtons = [...editorialTabs.querySelectorAll('[data-editorial-tab]')];
     const editorialVersions = document.querySelector('#editorial-versions');
     const editorialVersionTemplate = document.querySelector('#editorial-version-template');
     const editorialReviewActions = document.querySelector('.editorial-review-actions');
@@ -805,9 +940,12 @@
     const revisionLink = document.querySelector('#request-editorial-revision');
     const revisionFeedback = document.querySelector('#editorial-revision-feedback');
     const editorialRun = document.querySelector('#editorial-run');
+    const runPill = document.querySelector('#run-pill');
+    const workbench = document.querySelector('#workbench');
     const editorialWorkflow = document.querySelector('#editorial-workflow');
     const editorialFeedback = document.querySelector('#editorial-feedback');
     const editorialReview = document.querySelector('#editorial-review');
+    const editorialReviewSummary = document.querySelector('#editorial-review-summary');
     const editorialChoices = [...editorialReview.querySelectorAll('[data-editorial-choice]')];
     const editorialRevision = document.querySelector('#editorial-revision');
     const editorialNote = document.querySelector('#editorial-review-note');
@@ -818,6 +956,7 @@
     const editorialReviewStatus = document.querySelector('#editorial-review-status');
     const clearEditorialReview = document.querySelector('#clear-editorial-review');
     const sessionEditorialReviews = new Map();
+    let editorialView = 'revised';
     let editorialReviewKey;
     let editorialDecision;
     let editorialReviewStored;
@@ -851,7 +990,9 @@
     });
     const reviewPanel = document.querySelector('#review-panel');
     const reviewStatus = document.querySelector('#review-status');
+    const reviewSummaryMeta = document.querySelector('#review-summary-meta');
     const reviewInputs = [...reviewPanel.querySelectorAll('input[name="run-verdict"]')];
+    const verdictLabels = { 'not-reviewed': 'Not reviewed', pass: 'Pass', fail: 'Fail' };
     const sessionVerdicts = new Map();
 
     function verdictKey(key) {
@@ -876,6 +1017,7 @@
         status = 'Available for this tab only.';
       }
       reviewInputs.forEach(input => { input.checked = input.value === verdict; });
+      reviewSummaryMeta.textContent = verdictLabels[verdict] ?? 'Not reviewed';
       reviewStatus.textContent = status;
 
       const pilot = board.originReviews?.[key];
@@ -939,6 +1081,7 @@
     for (const input of reviewInputs) {
       input.addEventListener('change', () => {
         sessionVerdicts.set(reviewKey, input.value);
+        reviewSummaryMeta.textContent = verdictLabels[input.value] ?? 'Not reviewed';
         try {
           localStorage.setItem(reviewKey, input.value);
           reviewStatus.textContent = 'Saved in this browser.';
@@ -1171,8 +1314,18 @@
     function showEditorialReviewStatus() {
       const status = editorialReviewStored ? 'Review is saved in this browser.' : 'Review is available in this tab only.';
       if (editorialReviewStatus.textContent !== status) editorialReviewStatus.textContent = status;
+      const comparing = editorialPanel.hasAttribute('data-compare');
+      let summary = 'Not reviewed';
+      if (editorialDecision.decision === 'use') {
+        summary = comparing ? 'Keeping ' + (editorialDecision.version || 'original') : 'Use this angle';
+      } else if (editorialDecision.decision === 'revise') {
+        summary = 'Needs revision';
+      } else if (editorialDecision.note.trim() || editorialDecision.reason) {
+        summary = 'Draft note';
+      }
+      editorialReviewSummary.textContent = summary;
       clearEditorialReview.hidden = !(editorialDecision.decision || editorialDecision.reason || editorialDecision.note);
-      exportEditorialExamples.hidden = !editorialPanel.hasAttribute('data-compare');
+      exportEditorialExamples.hidden = !comparing;
       exportEditorialExamples.disabled = exportEditorialExamples.hidden || !reviewedExamples().length;
     }
 
@@ -1187,6 +1340,7 @@
         editorialDecision = emptyEditorialReview;
         editorialReviewStored = false;
       }
+      editorialReview.open = editorialDecision.decision === 'revise';
       renderEditorialReview();
     }
 
@@ -1232,12 +1386,28 @@
       (editorialPanel.hasAttribute('data-compare') ? keep : editorialChoices[0]).focus();
     });
 
+    function setEditorialView(view) {
+      const comparing = editorialPanel.hasAttribute('data-compare');
+      editorialView = comparing ? view : 'original';
+      editorialPanel.dataset.view = editorialView;
+      for (const tab of editorialTabButtons) {
+        tab.setAttribute('aria-selected', String(tab.dataset.editorialTab === editorialView));
+      }
+      for (const version of editorialVersions.children) {
+        version.hidden = comparing && editorialView !== 'compare' && version.dataset.version !== editorialView;
+      }
+    }
+
+    for (const tab of editorialTabButtons) {
+      tab.addEventListener('click', () => setEditorialView(tab.dataset.editorialTab));
+    }
+
     function renderEditorialVersion(result, version, comparing) {
       const node = editorialVersionTemplate.content.firstElementChild.cloneNode(true);
       node.dataset.version = version;
+      node.querySelector('.editorial-version-bar').hidden = !comparing;
       const label = node.querySelector('.editorial-version-label');
       label.textContent = version === 'original' ? 'Original' : 'Revised';
-      label.hidden = !comparing;
       node.querySelector('.editorial-angle').textContent = result.angle;
       node.querySelector('.editorial-pitch').textContent =
         result.pitch_first_sentence + ' ' + result.pitch_second_sentence;
@@ -1252,17 +1422,20 @@
           if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
           event.preventDefault();
           applyFilter(filters[0]);
+          for (const item of claimList.children) item.classList.remove('is-linked');
           const card = claimList.children[number - 1];
+          if (!card) return;
           card.open = true;
+          card.classList.add('is-linked');
           card.querySelector('summary').focus();
-          card.scrollIntoView({ block: 'nearest' });
+          card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
         });
         return link;
       }));
       const omission = node.querySelector('.editorial-omission');
       omission.hidden = !result.omitted_claim;
-      omission.querySelector('span').textContent = omission.hidden ? ''
-        : result.omitted_claim + ' — ' + result.omission_reason;
+      omission.querySelector('.editorial-omission-claim').textContent = result.omitted_claim || '';
+      omission.querySelector('.editorial-omission-why').textContent = result.omission_reason || '';
       const keep = node.querySelector('.editorial-keep');
       keep.hidden = !comparing;
       keep.addEventListener('click', () => {
@@ -1277,6 +1450,8 @@
       editorialPanel.hidden = !run || !Object.hasOwn(examples, key);
       if (editorialPanel.hidden) {
         editorialPanel.removeAttribute('data-compare');
+        editorialPanel.removeAttribute('data-view');
+        editorialTabs.hidden = true;
         openEditorialReview(key, false);
         return;
       }
@@ -1288,10 +1463,12 @@
       const pitched = result?.status === 'pitch';
       const comparing = pitched && revision?.status === 'pitch';
       editorialPanel.toggleAttribute('data-compare', comparing);
+      editorialTabs.hidden = !comparing;
       editorialVersions.hidden = !pitched;
       editorialVersions.replaceChildren();
-      if (pitched) editorialVersions.append(renderEditorialVersion(result, 'original', comparing));
       if (comparing) editorialVersions.append(renderEditorialVersion(revision, 'revised', comparing));
+      if (pitched) editorialVersions.append(renderEditorialVersion(result, 'original', comparing));
+      setEditorialView(comparing ? 'revised' : 'original');
       openEditorialReview(key, pitched);
       const status = document.querySelector('#editorial-status');
       status.hidden = pitched;
@@ -1305,6 +1482,8 @@
     function showRunRecord(key) {
       const link = document.querySelector('#run-record');
       const run = key.match(/^run-([0-9]+)$/);
+      runPill.hidden = !run;
+      if (run) editorialRun.textContent = run[1];
       document.querySelector('#latest-run').hidden = key === board.latest || !board.latest?.startsWith('run-');
       link.hidden = !run || !board.repositoryUrl;
       if (!link.hidden) link.href = board.repositoryUrl + '/blob/main/data/runs/' + run[1] + '.json';
@@ -1313,6 +1492,7 @@
     function showComparison(comparison) {
       document.querySelector('#case-title').textContent = 'The Great British Bake Off’s Baked Alaska incident';
       document.querySelector('#case-context').textContent = comparison.model + ' / Same prompt, two source packets';
+      workbench.hidden = true;
       document.querySelector('#claim-section').hidden = true;
       document.querySelector('#comparison').hidden = false;
       const columns = [
@@ -1336,6 +1516,7 @@
     }
 
     function renderStory(story) {
+      workbench.hidden = false;
       document.querySelector('#claim-section').hidden = false;
       document.querySelector('#comparison').hidden = true;
       document.querySelector('#case-title').textContent = story.title;
@@ -1347,7 +1528,7 @@
         const numberLabel = document.createElement('span');
         numberLabel.className = 'claim-number';
         numberLabel.textContent = 'Card ' + number;
-        card.querySelector('.tag').prepend(numberLabel);
+        card.querySelector('.claim-meta').prepend(numberLabel);
         return card;
       }));
       for (const button of filters) {
