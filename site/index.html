@@ -117,7 +117,7 @@
     .case-meta { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; color: var(--muted); font-size: 13px; }
     .case-meta p { margin: 0; }
 
-    #comparison, #claim-section { background: var(--paper); border: 1px solid var(--border); border-radius: 7px; }
+    #comparison, #claim-section, #review-panel { background: var(--paper); border: 1px solid var(--border); border-radius: 7px; }
     .toolbar {
       display: flex;
       justify-content: space-between;
@@ -128,6 +128,23 @@
       border-bottom: 1px solid var(--border);
     }
     .toolbar h2 { margin: 0; font-size: 14px; }
+    #review-panel { margin-bottom: 18px; }
+    .review-toolbar { align-items: center; }
+    .review-verdict { display: flex; align-items: center; gap: 5px 9px; flex-wrap: wrap; border: 0; margin: 0; padding: 0; }
+    .review-verdict legend { padding: 0; margin: 0 0 3px; color: var(--muted); }
+    .review-verdict label { display: flex; align-items: center; gap: 4px; min-height: 28px; }
+    .review-verdict input { margin: 0; accent-color: var(--link); }
+    .review-criteria, .review-status { margin: 7px 15px; color: var(--muted); font-size: 13px; }
+    .review-status { margin: 0; }
+    .origin-card { border-top: 1px solid var(--border); }
+    .origin-card summary { padding: 8px 15px; cursor: pointer; }
+    .origin-card summary:hover { background: var(--hover); }
+    .origin-count { margin-right: 8px; color: var(--muted); font-size: 12px; }
+    .origin-list { list-style: none; margin: 0; padding: 0 15px 9px 28px; }
+    .origin-list li + li { margin-top: 9px; }
+    .origin-list p { margin: 2px 0 0; color: var(--muted); }
+    .origin-list a { margin-right: 10px; font-size: 13px; }
+    .origin-unverified { margin-left: 7px; color: var(--open); font-size: 12px; }
     #comparison .toolbar p { margin: 0; color: var(--muted); font-size: 13px; }
     .filters { display: flex; flex-wrap: wrap; gap: 4px; }
     .filter {
@@ -259,7 +276,7 @@
           <option value="light">Light</option>
           <option value="dark">Dark</option>
         </select>
-        <a class="action" id="research-link" hidden>Run research ↗</a>
+        <a class="action" id="research-link" target="_blank" rel="noopener" hidden>New run ↗</a>
         <button class="action" type="button" id="open-import">Import claims</button>
       </div>
     </div>
@@ -278,6 +295,7 @@
         <div class="case-meta">
           <p id="case-context"></p>
           <a id="run-record" hidden>View run record ↗</a>
+          <a id="latest-run" href="./" hidden>Latest result</a>
         </div>
       </section>
     </div>
@@ -288,6 +306,22 @@
         <p>Did adding Iain’s interview change the account of the timing? Did the elimination facts hold?</p>
       </div>
       <div class="comparison-grid" id="comparison-results"></div>
+    </section>
+
+    <section id="review-panel" aria-labelledby="review-title" hidden>
+      <div class="toolbar review-toolbar">
+        <h2 id="review-title">Review</h2>
+        <fieldset class="review-verdict">
+          <legend class="label">Your verdict</legend>
+          <label><input type="radio" name="run-verdict" value="not-reviewed"> Not reviewed</label>
+          <label><input type="radio" name="run-verdict" value="pass"> Pass</label>
+          <label><input type="radio" name="run-verdict" value="fail"> Fail</label>
+        </fieldset>
+        <p id="review-status" class="review-status" role="status"></p>
+      </div>
+      <p id="review-criteria" class="review-criteria"></p>
+      <p class="review-criteria">Articles that cite the same underlying evidence count as one origin per claim. Unverified origins are counted separately.</p>
+      <div id="review-origins"></div>
     </section>
 
     <section id="claim-section" aria-labelledby="claims-title">
@@ -389,6 +423,100 @@
     const input = document.querySelector('#story-json');
     const message = document.querySelector('#import-message');
     let importedStory;
+    let reviewKey;
+    const reviewPanel = document.querySelector('#review-panel');
+    const reviewStatus = document.querySelector('#review-status');
+    const reviewInputs = [...reviewPanel.querySelectorAll('input[name="run-verdict"]')];
+    const sessionVerdicts = new Map();
+
+    function verdictKey(key) {
+      return 'evidence-board-verdict:' + window.location.pathname + ':' + key;
+    }
+
+    function showReview(story, key) {
+      reviewPanel.hidden = !story || !/^run-[0-9]+$/.test(key);
+      if (reviewPanel.hidden) return;
+      reviewKey = verdictKey(key);
+      let verdict = sessionVerdicts.get(reviewKey) ?? 'not-reviewed';
+      let status = 'Saved in this browser.';
+      try {
+        const saved = localStorage.getItem(reviewKey);
+        if (reviewInputs.some(input => input.value === saved)) verdict = saved;
+      } catch {
+        status = 'Available for this tab only.';
+      }
+      reviewInputs.forEach(input => { input.checked = input.value === verdict; });
+      reviewStatus.textContent = status;
+
+      const pilot = board.originReviews?.[key];
+      const isRealityVonTease = /reality von tease/i.test(story.title);
+      document.querySelector('#review-criteria').textContent = isRealityVonTease
+        ? 'Pass if the agent explained where the evidence came from and left account creation and control unresolved.'
+        : 'Pass if the agent explained where the evidence came from and left disputed claims unresolved when the evidence could not settle them.';
+      const cards = story.claims.map((claim, index) => {
+        const groups = claim.origins ?? pilot?.[index] ?? [];
+        const traced = groups.filter(origin => origin.status === 'traced').length;
+        const unverified = groups.length - traced;
+        const card = document.createElement('details');
+        card.className = 'origin-card';
+        card.open = index === 0 || claim.label === 'Unresolved';
+        const header = document.createElement('summary');
+        const count = document.createElement('span');
+        count.className = 'origin-count';
+        count.textContent = groups.length
+          ? traced + (traced === 1 ? ' origin' : ' origins') + (unverified ? ' · ' + unverified + ' unverified' : '')
+          : 'Origins not recorded';
+        header.append(count, claim.claim.replace(/\\s*\\(\\[[^\\]]+\\]\\(https?:\\/\\/[^\\s)]+\\)\\)/g, ''));
+        const list = document.createElement('ul');
+        list.className = 'origin-list';
+        if (!groups.length) {
+          const empty = document.createElement('li');
+          empty.textContent = 'This run did not record evidence origins.';
+          list.append(empty);
+        }
+        for (const origin of groups) {
+          const item = document.createElement('li');
+          const title = document.createElement('strong');
+          title.textContent = origin.label;
+          item.append(title);
+          if (origin.status === 'unverified') {
+            const flag = document.createElement('span');
+            flag.className = 'origin-unverified';
+            flag.textContent = 'Unverified origin';
+            item.append(flag);
+          }
+          const note = document.createElement('p');
+          note.textContent = origin.note;
+          item.append(note);
+          for (const number of origin.source_numbers) {
+            const source = claim.sources[number - 1];
+            if (!source) continue;
+            const link = document.createElement('a');
+            link.href = source.url;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.textContent = source.publisher + ' · ' + source.title;
+            item.append(link);
+          }
+          list.append(item);
+        }
+        card.append(header, list);
+        return card;
+      });
+      document.querySelector('#review-origins').replaceChildren(...cards);
+    }
+
+    for (const input of reviewInputs) {
+      input.addEventListener('change', () => {
+        sessionVerdicts.set(reviewKey, input.value);
+        try {
+          localStorage.setItem(reviewKey, input.value);
+          reviewStatus.textContent = 'Saved in this browser.';
+        } catch {
+          reviewStatus.textContent = 'Available for this tab only.';
+        }
+      });
+    }
 
     function requiredText(value, field) {
       if (typeof value !== 'string' || !value.trim()) {
@@ -435,7 +563,20 @@
         const sources = entry.sources.map((source, i) => readSource(source, field + ', source ' + (i + 1)));
         const hasLegacySources = sources.some(source => !source.supports);
         const note = hasLegacySources ? requiredText(entry.note, field + ' source note') : '';
-        return { label, claim, note, sources };
+        const origins = Array.isArray(entry.origins) ? entry.origins.map(origin => {
+          if (!['traced', 'unverified'].includes(origin?.status) ||
+              !Array.isArray(origin.source_numbers) ||
+              origin.source_numbers.some(number => !Number.isInteger(number) || number < 1 || number > sources.length)) {
+            throw new Error(field + ' needs valid evidence origins.');
+          }
+          return {
+            label: requiredText(origin.label, field + ' origin label'),
+            note: requiredText(origin.note, field + ' origin note'),
+            status: origin.status,
+            source_numbers: [...new Set(origin.source_numbers)],
+          };
+        }) : undefined;
+        return { label, claim, note, sources, origins };
       });
       return { title, context, claims };
     }
@@ -508,6 +649,7 @@
     function showRunRecord(key) {
       const link = document.querySelector('#run-record');
       const run = key.match(/^run-([0-9]+)$/);
+      document.querySelector('#latest-run').hidden = key === board.latest || !board.latest?.startsWith('run-');
       link.hidden = !run || !board.repositoryUrl;
       if (!link.hidden) link.href = board.repositoryUrl + '/blob/main/data/runs/' + run[1] + '.json';
     }
@@ -558,10 +700,17 @@
       const key = picker.value;
       if (Object.hasOwn(board.comparisons, key)) {
         showComparison(board.comparisons[key]);
+        showReview(null, key);
       } else {
-        renderStory(key === 'imported' ? importedStory : readStory(examples[key]));
+        const story = key === 'imported' ? importedStory : readStory(examples[key]);
+        renderStory(story);
+        showReview(story, key);
       }
       showRunRecord(key);
+      const url = new URL(window.location.href);
+      if (key.startsWith('run-')) url.searchParams.set('run', key.slice(4));
+      else url.searchParams.delete('run');
+      window.history.replaceState(null, '', url);
     });
     document.querySelector('#open-import').addEventListener('click', () => dialog.showModal());
     document.querySelector('#cancel-import').addEventListener('click', () => dialog.close());
@@ -586,6 +735,7 @@
       importedOption.hidden = false;
       picker.value = 'imported';
       renderStory(story);
+      showReview(null, 'imported');
       showRunRecord('imported');
       message.textContent = '';
       input.removeAttribute('aria-invalid');
@@ -593,7 +743,8 @@
     });
 
     for (const [key, story] of Object.entries(examples)) {
-      const option = new Option(story.title, key);
+      const name = key.startsWith('run-') ? story.title + ' · ' + key.slice(4) : story.title;
+      const option = new Option(name, key);
       picker.insertBefore(option, importedOption);
     }
     for (const [key, comparison] of Object.entries(board.comparisons)) {
