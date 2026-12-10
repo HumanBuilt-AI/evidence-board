@@ -176,6 +176,37 @@
     #editorial-omission strong { display: block; margin-bottom: 3px; }
     #editorial-workflow { display: inline-flex; align-items: center; text-decoration: none; }
     #editorial-feedback:empty { display: none; }
+    #editorial-review { margin-top: 13px; padding-top: 10px; border-top: 1px solid var(--border); }
+    #editorial-review h3 { margin-bottom: 7px; }
+    .editorial-review-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .editorial-review-actions [aria-pressed="true"] {
+      border-color: var(--link);
+      background: var(--selected);
+      color: var(--link);
+      font-weight: 650;
+    }
+    #editorial-revision { margin-top: 10px; }
+    #editorial-revision label { display: block; }
+    #editorial-review-note {
+      display: block;
+      width: 100%;
+      margin-top: 4px;
+      padding: 7px 9px;
+      resize: vertical;
+    }
+    .editorial-review-footer { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+    #editorial-review-status { color: var(--muted); font-size: 12px; }
+    #clear-editorial-review {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--link);
+      font: inherit;
+      font-size: 12px;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+    }
     @media (max-width: 760px) {
       .intro:has(#editorial-panel:not([hidden])) { grid-template-columns: minmax(0, 1fr); }
     }
@@ -398,6 +429,22 @@
         </div>
         <p id="editorial-status" role="status" hidden></p>
         <p id="editorial-omission" hidden><strong class="label">Leave out</strong><span></span></p>
+        <section id="editorial-review" aria-labelledby="editorial-review-title" hidden>
+          <h3 class="label" id="editorial-review-title">Your editorial review</h3>
+          <div class="editorial-review-actions" role="group" aria-labelledby="editorial-review-title">
+            <button class="action" type="button" data-editorial-choice="use" aria-pressed="false">Use this angle</button>
+            <button class="action" type="button" data-editorial-choice="revise" aria-pressed="false"
+              aria-controls="editorial-revision">Needs revision</button>
+          </div>
+          <div id="editorial-revision" hidden>
+            <label class="label" for="editorial-review-note">What should change?</label>
+            <textarea id="editorial-review-note" rows="2" maxlength="500"></textarea>
+          </div>
+          <div class="editorial-review-footer">
+            <p id="editorial-review-status" role="status"></p>
+            <button type="button" id="clear-editorial-review" hidden>Clear review</button>
+          </div>
+        </section>
         <div id="editorial-start" hidden>
           <p><a class="action primary" id="editorial-workflow" target="_blank" rel="noopener">Copy run ID and open Editorial Desk ↗</a></p>
           <p class="editorial-instructions">In GitHub, choose <strong>Run workflow</strong>, paste the ID, and submit. The finished run links back to your pitch.</p>
@@ -648,6 +695,17 @@
     const editorialRun = document.querySelector('#editorial-run');
     const editorialWorkflow = document.querySelector('#editorial-workflow');
     const editorialFeedback = document.querySelector('#editorial-feedback');
+    const editorialReview = document.querySelector('#editorial-review');
+    const editorialChoices = [...editorialReview.querySelectorAll('[data-editorial-choice]')];
+    const editorialRevision = document.querySelector('#editorial-revision');
+    const editorialNote = document.querySelector('#editorial-review-note');
+    const editorialReviewStatus = document.querySelector('#editorial-review-status');
+    const clearEditorialReview = document.querySelector('#clear-editorial-review');
+    const sessionEditorialReviews = new Map();
+    let editorialReviewKey;
+    let editorialDecision;
+    let editorialReviewStored;
+    const emptyEditorialReview = { decision: '', note: '' };
     if (board.repositoryUrl) {
       editorialWorkflow.href = board.repositoryUrl + '/actions/workflows/editorial-desk.yml';
     }
@@ -888,14 +946,87 @@
       empty.hidden = visible > 0;
     }
 
+    function renderEditorialReview() {
+      for (const button of editorialChoices) {
+        button.setAttribute('aria-pressed', String(button.dataset.editorialChoice === editorialDecision.decision));
+      }
+      editorialRevision.hidden = editorialDecision.decision !== 'revise';
+      editorialNote.value = editorialDecision.note;
+      clearEditorialReview.hidden = !editorialDecision.decision;
+      showEditorialReviewStatus();
+    }
+
+    function showEditorialReviewStatus() {
+      const status = editorialReviewStored ? 'Review is saved in this browser.' : 'Review is available in this tab only.';
+      if (editorialReviewStatus.textContent !== status) editorialReviewStatus.textContent = status;
+    }
+
+    function openEditorialReview(key, pitched) {
+      editorialReview.hidden = !pitched;
+      editorialReviewKey = pitched ? 'evidence-board-editorial:' + location.pathname + ':' + key : '';
+      if (!pitched) return;
+      editorialDecision = sessionEditorialReviews.get(editorialReviewKey) ?? emptyEditorialReview;
+      try {
+        const saved = JSON.parse(localStorage.getItem(editorialReviewKey));
+        editorialReviewStored = true;
+        if (!sessionEditorialReviews.has(editorialReviewKey) && ['use', 'revise'].includes(saved?.decision)) {
+          editorialDecision = {
+            decision: saved.decision,
+            note: typeof saved.note === 'string' ? saved.note.slice(0, editorialNote.maxLength) : '',
+          };
+        }
+      } catch {
+        editorialReviewStored = false;
+      }
+      renderEditorialReview();
+    }
+
+    function saveEditorialReview(value) {
+      if (!editorialReviewKey) return;
+      editorialDecision = value;
+      try {
+        if (value.decision) localStorage.setItem(editorialReviewKey, JSON.stringify(value));
+        else localStorage.removeItem(editorialReviewKey);
+        sessionEditorialReviews.delete(editorialReviewKey);
+        editorialReviewStored = true;
+      } catch {
+        sessionEditorialReviews.set(editorialReviewKey, value);
+        editorialReviewStored = false;
+      }
+      showEditorialReviewStatus();
+    }
+
+    for (const button of editorialChoices) {
+      button.addEventListener('click', () => {
+        const decision = button.dataset.editorialChoice;
+        saveEditorialReview({ ...editorialDecision, decision });
+        renderEditorialReview();
+        if (decision === 'revise') editorialNote.focus();
+      });
+    }
+
+    editorialNote.addEventListener('input', () => {
+      saveEditorialReview({ ...editorialDecision, note: editorialNote.value });
+    });
+
+    clearEditorialReview.addEventListener('click', () => {
+      saveEditorialReview(emptyEditorialReview);
+      renderEditorialReview();
+      editorialChoices[0].focus();
+    });
+
     function showEditorial(key) {
       const run = key.match(/^run-([0-9]+)$/);
       editorialPanel.hidden = !run || !Object.hasOwn(examples, key);
-      if (editorialPanel.hidden) return;
+      if (editorialPanel.hidden) {
+        openEditorialReview(key, false);
+        return;
+      }
       editorialRun.textContent = run[1];
       editorialFeedback.textContent = '';
       const result = board.editorial?.[key];
       const pitched = result?.status === 'pitch';
+      openEditorialReview(key, pitched);
       const status = document.querySelector('#editorial-status');
       status.hidden = pitched;
       status.textContent = result?.reason || 'No Editorial Desk result yet.';
