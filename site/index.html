@@ -328,7 +328,7 @@
       <h2 id="import-title">Import agent output</h2>
       <details class="import-guide">
         <summary>Prompt for your research agent</summary>
-        <textarea readonly id="agent-prompt" aria-label="Research agent prompt">Research [STORY]. Return only one JSON object using the structure below. Verify every source. Use one evidence label per claim: "Shown on air" for something visible or audible in the broadcast, "Attributed account" for what a named person or organization said, or "Unresolved" for a question the cited sources leave open. Write a note for each claim explaining what each linked source supports. Add more source objects where needed. Prefer the original footage and firsthand accounts. Omit claims for which you cannot find a relevant source.
+        <textarea readonly id="agent-prompt" aria-label="Research agent prompt">Research [STORY]. Return only one JSON object using the structure below. Verify every source. Use one evidence label per claim: "Shown on air" for something visible or audible in the broadcast, "Attributed account" for what a named person or organization said, or "Unresolved" for a question the cited sources leave open. For each source, write one short sentence about what it supports and one about what it doesn’t establish. Add more source objects where needed. Prefer the original footage and firsthand accounts. Omit claims for which you cannot find a relevant source.
 
 {
   "title": "Story title",
@@ -337,9 +337,14 @@
     {
       "label": "Shown on air",
       "claim": "One concise claim",
-      "note": "What the linked source supports",
       "sources": [
-        { "publisher": "Publisher", "title": "Source title", "url": "https://example.org/source" }
+        {
+          "publisher": "Publisher",
+          "title": "Source title",
+          "url": "https://example.org/source",
+          "supports": "What this source backs up",
+          "does_not_establish": "What this source leaves open"
+        }
       ]
     }
   ]
@@ -404,7 +409,11 @@
       if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) {
         throw new Error(field + ' needs a public HTTP or HTTPS link.');
       }
-      return { publisher, title, url: url.href };
+      const result = { publisher, title, url: url.href };
+      if (source.supports === undefined && source.does_not_establish === undefined) return result;
+      result.supports = requiredText(source.supports, field + ' Supports');
+      result.does_not_establish = requiredText(source.does_not_establish, field + ' Doesn’t establish');
+      return result;
     }
 
     function readStory(data) {
@@ -420,11 +429,12 @@
           throw new Error(field + ' needs one of the three evidence labels from the prompt.');
         }
         const claim = requiredText(entry.claim, field + ' text');
-        const note = requiredText(entry.note, field + ' source note');
         if (!Array.isArray(entry.sources) || !entry.sources.length) {
           throw new Error(field + ' needs at least one source.');
         }
         const sources = entry.sources.map((source, i) => readSource(source, field + ', source ' + (i + 1)));
+        const hasLegacySources = sources.some(source => !source.supports);
+        const note = hasLegacySources ? requiredText(entry.note, field + ' source note') : '';
         return { label, claim, note, sources };
       });
       return { title, context, claims };
@@ -435,7 +445,7 @@
       run: '48622390991',
       url: 'https://www.theguardian.com/tv-and-radio/2014/aug/28/great-british-bake-off-ian-watters-speaks-diana-beard',
       supports: 'Watters said he thought the ice cream had been out longer than the BBC reported and blamed the removal for the melt.',
-      limit: 'The exact time out of the freezer or whether removing it caused the melt.',
+      does_not_establish: 'The exact time out of the freezer or whether removing it caused the melt.',
     };
 
     function renderClaim(entry, breakdown) {
@@ -445,7 +455,7 @@
       node.querySelector('.statement').textContent = entry.claim;
       const note = node.querySelector('.detail p');
       note.textContent = entry.note;
-      note.hidden = Boolean(breakdown);
+      note.hidden = !entry.note || Boolean(breakdown);
       node.open = Boolean(breakdown);
       const publishers = new Set(entry.sources.map(source => source.publisher));
       node.querySelector('.publisher').textContent = [...publishers].join(' / ');
@@ -459,12 +469,13 @@
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
         item.append(link);
-        if (breakdown?.url === source.url) {
+        const evidence = breakdown?.url === source.url ? breakdown : source;
+        if (evidence.supports) {
           const lines = document.createElement('dl');
           lines.className = 'source-breakdown';
           for (const [label, value] of [
-            ['Supports', breakdown.supports],
-            ['Doesn’t establish', breakdown.limit],
+            ['Supports', evidence.supports],
+            ['Doesn’t establish', evidence.does_not_establish],
           ]) {
             const line = document.createElement('div');
             const term = document.createElement('dt');
