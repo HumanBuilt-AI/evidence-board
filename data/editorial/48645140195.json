@@ -1,0 +1,15 @@
+{
+  "status": "pitch",
+  "angle": "The Oscars broadcast shows how long viewers waited for the correction, but not when the first backstage warning came.",
+  "pitch_first_sentence": "More than two minutes passed between Faye Dunaway naming La La Land as Best Picture and La La Land producer Jordan Horowitz telling the Moonlight team it had won and holding up the card for viewers to read.",
+  "pitch_second_sentence": "PwC acknowledged that both partners acted too slowly, but stage manager Gary Natoli’s estimate of 60–75 seconds dates only the warning he heard on his headset, not the first alert backstage.",
+  "card_numbers": [
+    1,
+    2,
+    3,
+    5
+  ],
+  "omitted_claim": "PwC partner Brian Cullinan waited 60–75 seconds before raising the alarm.",
+  "omission_reason": "Natoli recalled hearing John Esposito relay Cullinan’s concern; he did not say when Cullinan first voiced it.",
+  "reason": ""
+}
