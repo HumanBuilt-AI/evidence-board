@@ -89,12 +89,12 @@
     .masthead-inner { justify-content: space-between; gap: 10px 20px; padding-block: 12px; }
     .masthead h1 { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: -.025em; }
     .board-identity { display: flex; align-items: center; gap: 9px 15px; flex-wrap: wrap; }
-    .avatar-button { display: inline-flex; align-items: center; gap: 7px; }
+    .avatar-button { display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; }
     .avatar-tile {
       display: inline-grid;
       flex: none;
-      width: 22px;
-      height: 22px;
+      width: 24px;
+      height: 24px;
       place-items: center;
       overflow: hidden;
       background: var(--selected);
@@ -155,7 +155,8 @@
     #editorial-panel h2, #editorial-panel h3 { margin: 0; }
     #editorial-panel p { margin: 7px 0; }
     #editorial-panel p:last-child { margin-bottom: 0; }
-    .editorial-header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; }
+    .editorial-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 10px; }
+    .editorial-identity { display: inline-flex; align-items: center; gap: 7px; }
     .editorial-meta, #editorial-feedback, .editorial-instructions { color: var(--muted); font-size: 12px; }
     #editorial-panel .editorial-meta { margin: 0; }
     #editorial-panel .editorial-angle { margin-top: 8px; font-size: 18px; line-height: 1.3; }
@@ -402,12 +403,19 @@
     <div class="masthead-inner frame">
       <div class="board-identity">
         <h1>Evidence Board</h1>
-        <button id="edit-avatar" class="action avatar-button" type="button" aria-haspopup="dialog" aria-label="Edit avatar for The Tape Librarian">
+        <button class="action avatar-button" type="button" data-edit-avatar="tape-librarian" aria-haspopup="dialog" aria-label="Edit avatar for The Tape Librarian">
           <span class="avatar-tile" aria-hidden="true">
-            <span data-avatar-fallback>TL</span>
-            <img data-agent-avatar alt="" hidden>
+            <span data-avatar-fallback="tape-librarian" hidden>TL</span>
+            <img data-agent-avatar="tape-librarian" src="./assets/tape-librarian.webp" alt="">
           </span>
           <span>The Tape Librarian</span>
+        </button>
+        <button class="action avatar-button" type="button" data-edit-avatar="editorial-desk" aria-haspopup="dialog" aria-label="Edit avatar for Editorial Desk">
+          <span class="avatar-tile" aria-hidden="true">
+            <span data-avatar-fallback="editorial-desk" hidden>ED</span>
+            <img data-agent-avatar="editorial-desk" src="./assets/editorial-desk.webp" alt="">
+          </span>
+          <span>Editorial Desk</span>
         </button>
       </div>
       <div class="actions">
@@ -441,7 +449,13 @@
 
       <aside id="editorial-panel" aria-labelledby="editorial-title" hidden>
         <div class="editorial-header">
-          <h2 class="label" id="editorial-title">Editorial Desk</h2>
+          <div class="editorial-identity">
+            <span class="avatar-tile" aria-hidden="true">
+              <span data-avatar-fallback="editorial-desk" hidden>ED</span>
+              <img data-agent-avatar="editorial-desk" src="./assets/editorial-desk.webp" alt="">
+            </span>
+            <h2 class="label" id="editorial-title">Editorial Desk</h2>
+          </div>
           <p class="editorial-meta">Run <code id="editorial-run"></code></p>
         </div>
         <div id="editorial-versions" hidden></div>
@@ -555,11 +569,11 @@
   </template>
 
   <dialog id="avatar-dialog" class="import-dialog" aria-labelledby="avatar-title">
-    <h2 id="avatar-title">The Tape Librarian’s avatar</h2>
+    <h2 id="avatar-title">Agent avatar</h2>
     <div class="avatar-editor">
       <span class="avatar-tile avatar-preview" aria-hidden="true">
-        <span data-avatar-fallback>TL</span>
-        <img data-agent-avatar alt="" hidden>
+        <span data-dialog-avatar-fallback hidden></span>
+        <img data-dialog-avatar alt="">
       </span>
       <div>
         <label class="label" for="avatar-file">Choose an image</label>
@@ -570,7 +584,7 @@
     <p id="avatar-status" role="status"></p>
     <div class="import-actions">
       <button class="action" type="button" id="close-avatar">Done</button>
-      <button class="action" type="button" id="remove-avatar" hidden>Remove avatar</button>
+      <button class="action" type="button" id="remove-avatar" hidden>Reset to default</button>
     </div>
   </dialog>
 
@@ -623,24 +637,70 @@
       applyTheme();
     });
 
-    const activeAgentId = 'tape-librarian';
-    const avatarKey = 'evidence-board:avatar:' + activeAgentId;
+    const agents = {
+      'tape-librarian': {
+        label: 'The Tape Librarian',
+        initials: 'TL',
+        defaultSrc: './assets/tape-librarian.webp',
+      },
+      'editorial-desk': {
+        label: 'Editorial Desk',
+        initials: 'ED',
+        defaultSrc: './assets/editorial-desk.webp',
+      },
+    };
+    let activeAgentId = 'tape-librarian';
     const avatarDialog = document.querySelector('#avatar-dialog');
+    const avatarTitle = document.querySelector('#avatar-title');
+    const dialogAvatarImage = document.querySelector('[data-dialog-avatar]');
+    const dialogAvatarFallback = document.querySelector('[data-dialog-avatar-fallback]');
     const avatarInput = document.querySelector('#avatar-file');
     const avatarStatus = document.querySelector('#avatar-status');
     const avatarRemove = document.querySelector('#remove-avatar');
     const allowedAvatarTypes = new Set(['image/png', 'image/jpeg', 'image/webp']);
 
-    function showAvatar(data) {
-      for (const image of document.querySelectorAll('[data-agent-avatar]')) {
-        image.hidden = !data;
-        if (data) image.src = data;
-        else image.removeAttribute('src');
+    function avatarKey(agentId) {
+      return 'evidence-board:avatar:' + agentId;
+    }
+
+    function savedAvatar(agentId) {
+      try {
+        const saved = localStorage.getItem(avatarKey(agentId));
+        if (saved?.startsWith('data:image/webp;base64,') || saved?.startsWith('data:image/png;base64,')) {
+          return saved;
+        }
+      } catch {}
+      return null;
+    }
+
+    function applyAvatarTile(image, fallback, src, initials) {
+      fallback.textContent = initials;
+      image.onerror = () => {
+        image.hidden = true;
+        fallback.hidden = false;
+      };
+      if (src) {
+        image.hidden = false;
+        fallback.hidden = true;
+        image.src = src;
+      } else {
+        image.hidden = true;
+        fallback.hidden = false;
+        image.removeAttribute('src');
       }
-      for (const initials of document.querySelectorAll('[data-avatar-fallback]')) {
-        initials.hidden = Boolean(data);
+    }
+
+    function showAvatar(agentId, customData) {
+      const agent = agents[agentId];
+      const src = customData || agent.defaultSrc;
+      for (const image of document.querySelectorAll(`[data-agent-avatar="${agentId}"]`)) {
+        const fallback = image.parentElement?.querySelector(`[data-avatar-fallback="${agentId}"]`);
+        if (fallback) applyAvatarTile(image, fallback, src, agent.initials);
       }
-      avatarRemove.hidden = !data;
+      if (agentId === activeAgentId) {
+        applyAvatarTile(dialogAvatarImage, dialogAvatarFallback, src, agent.initials);
+        avatarRemove.hidden = !customData;
+      }
     }
 
     function avatarMessage(message, error = false) {
@@ -668,17 +728,19 @@
       }
     }
 
-    try {
-      const saved = localStorage.getItem(avatarKey);
-      if (saved?.startsWith('data:image/webp;base64,') || saved?.startsWith('data:image/png;base64,')) {
-        showAvatar(saved);
-      }
-    } catch {}
+    for (const agentId of Object.keys(agents)) {
+      showAvatar(agentId, savedAvatar(agentId));
+    }
 
-    document.querySelector('#edit-avatar').addEventListener('click', () => {
-      avatarMessage('');
-      avatarDialog.showModal();
-    });
+    for (const button of document.querySelectorAll('[data-edit-avatar]')) {
+      button.addEventListener('click', () => {
+        activeAgentId = button.dataset.editAvatar;
+        avatarTitle.textContent = `${agents[activeAgentId].label}’s avatar`;
+        showAvatar(activeAgentId, savedAvatar(activeAgentId));
+        avatarMessage('');
+        avatarDialog.showModal();
+      });
+    }
     document.querySelector('#close-avatar').addEventListener('click', () => avatarDialog.close());
     avatarInput.addEventListener('change', async () => {
       const file = avatarInput.files[0];
@@ -693,12 +755,12 @@
       try {
         const data = await makeAvatar(file);
         try {
-          localStorage.setItem(avatarKey, data);
+          localStorage.setItem(avatarKey(activeAgentId), data);
         } catch {
           avatarMessage('This browser could not save the avatar.', true);
           return;
         }
-        showAvatar(data);
+        showAvatar(activeAgentId, data);
         avatarMessage('Avatar saved.');
       } catch {
         avatarMessage('Could not open this image. Try another file.', true);
@@ -708,13 +770,13 @@
     });
     avatarRemove.addEventListener('click', () => {
       try {
-        localStorage.removeItem(avatarKey);
+        localStorage.removeItem(avatarKey(activeAgentId));
       } catch {
-        avatarMessage('This browser could not remove the saved avatar.', true);
+        avatarMessage('This browser could not reset the saved avatar.', true);
         return;
       }
-      showAvatar(null);
-      avatarMessage('Avatar removed.');
+      showAvatar(activeAgentId, null);
+      avatarMessage('Reset to default portrait.');
     });
 
     const board = JSON.parse(document.querySelector('#examples').textContent);
