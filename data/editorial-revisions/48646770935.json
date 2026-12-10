@@ -1,0 +1,13 @@
+{
+  "status": "pitch",
+  "angle": "What Nancy Zerg’s $1 lead meant before Ken Jennings’ wager was revealed",
+  "pitch_first_sentence": "Nancy Zerg went $1 ahead of Ken Jennings on the scoreboard: her correct H&R Block response and $4,401 wager put her at $14,401, while his score still showed $14,400.",
+  "pitch_second_sentence": "Alex Trebek then revealed Jennings’ incorrect FedEx response and his $5,601 wager, which dropped him to $8,799 and gave Zerg a winning margin of $5,602.",
+  "card_numbers": [
+    1,
+    2
+  ],
+  "omitted_claim": "Zerg chose $4,401 specifically to finish one dollar above Jennings’ pre-reveal score.",
+  "omission_reason": "The broadcast shows what Zerg’s wager did, not why she chose that amount.",
+  "reason": ""
+}
