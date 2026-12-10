@@ -114,5 +114,173 @@
   },
   "latest": "bake-off",
   "comparison": null,
-  "workflowUrl": null
+  "workflowUrl": null,
+  "originReviews": {
+    "run-48623437575": [
+      [
+        {
+          "label": "Season 4 Bermuda finale",
+          "note": "Bravo and TIME describe the same aired reveal and dinner confrontation. They count as one origin for what viewers saw.",
+          "source_numbers": [
+            1,
+            2
+          ],
+          "status": "traced"
+        }
+      ],
+      [
+        {
+          "label": "Heather Gay’s finale account",
+          "note": "Entertainment Tonight and Bravo recap Gay’s account in the same episode.",
+          "source_numbers": [
+            1,
+            2
+          ],
+          "status": "traced"
+        },
+        {
+          "label": "Screenshots, messages and recordings described by Gay",
+          "note": "The articles report that Gay received this material. The underlying files were not independently verified here.",
+          "source_numbers": [
+            1,
+            2
+          ],
+          "status": "unverified"
+        }
+      ],
+      [
+        {
+          "label": "Monica Garcia’s finale response",
+          "note": "TIME and Entertainment Tonight report the same on-air response. Her claim about who started the account remains attributed.",
+          "source_numbers": [
+            1,
+            2
+          ],
+          "status": "traced"
+        }
+      ],
+      [
+        {
+          "label": "Monica Garcia’s Part 3 reunion statements",
+          "note": "Bravo traces the admission and denials to Garcia’s exchange with Andy Cohen.",
+          "source_numbers": [
+            1
+          ],
+          "status": "traced"
+        }
+      ],
+      [
+        {
+          "label": "Monica Garcia’s finale response",
+          "note": "TIME reports Garcia’s acknowledgement and her attribution of the account to others.",
+          "source_numbers": [
+            1
+          ],
+          "status": "traced"
+        },
+        {
+          "label": "Monica Garcia’s Part 3 reunion statements",
+          "note": "Bravo reports Garcia’s admission that she posted and denial that she opened or named the account.",
+          "source_numbers": [
+            2
+          ],
+          "status": "traced"
+        },
+        {
+          "label": "Account creation and access records",
+          "note": "The cited material does not provide a verified ownership record, login record, or post-level attribution.",
+          "source_numbers": [],
+          "status": "unverified"
+        }
+      ]
+    ],
+    "run-48629532799": [
+      [
+        {
+          "label": "Heather Gay’s finale account",
+          "note": "Bravo quotes the aired confrontation and her account of what prompted it.",
+          "source_numbers": [
+            1
+          ],
+          "status": "traced"
+        },
+        {
+          "label": "Material described by Gay",
+          "note": "The recap attributes the screenshots, messages, and recordings to Gay. The original materials were not independently verified here.",
+          "source_numbers": [
+            1
+          ],
+          "status": "unverified"
+        }
+      ],
+      [
+        {
+          "label": "Monica Garcia’s finale response",
+          "note": "TIME’s recap attributes the admission and account-creation allegation to Garcia’s statements on the episode.",
+          "source_numbers": [
+            1
+          ],
+          "status": "traced"
+        },
+        {
+          "label": "Monica Garcia’s Part 3 reunion statements",
+          "note": "Bravo quotes the reunion admissions and denials, which were made in a separate appearance.",
+          "source_numbers": [
+            2
+          ],
+          "status": "traced"
+        }
+      ],
+      [
+        {
+          "label": "Tenesha Luckett’s reported account of the handoff",
+          "note": "The article attributes the handoff and password-change account to Luckett. The reported statement does not authenticate the transfer.",
+          "source_numbers": [
+            1
+          ],
+          "status": "traced"
+        },
+        {
+          "label": "Account handoff and login records",
+          "note": "No independent record of the password change or who retained access was verified.",
+          "source_numbers": [
+            1
+          ],
+          "status": "unverified"
+        }
+      ],
+      [
+        {
+          "label": "Posts linked in March 2021 reporting",
+          "note": "Reality Tea links posts under the handle and attributes the legal-letter reporting to Page Six. This traces activity under the handle, without identifying a controller.",
+          "source_numbers": [
+            1
+          ],
+          "status": "traced"
+        },
+        {
+          "label": "Cease-and-desist image shared by Dana Wilkey",
+          "note": "Reality Tea traces its later account to a social post. This review could not independently verify the document or match it to the letter reported in 2021.",
+          "source_numbers": [
+            2
+          ],
+          "status": "unverified"
+        },
+        {
+          "label": "Text screenshots released by Monica Garcia",
+          "note": "Reality Blurb attributes the screenshots to Garcia’s Instagram. The exchange and account registration were not independently authenticated.",
+          "source_numbers": [
+            3
+          ],
+          "status": "unverified"
+        },
+        {
+          "label": "Account creation and access records",
+          "note": "The run did not find independent records that identify who opened the account or who controlled it.",
+          "source_numbers": [],
+          "status": "unverified"
+        }
+      ]
+    ]
+  }
 }
