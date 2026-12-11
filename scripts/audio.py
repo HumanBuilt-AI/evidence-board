@@ -10,8 +10,20 @@ from podcast import PODCAST
 
 AUDIO = DATA / "audio"
 VOICES = {
-    "Researcher": "nova",
-    "Editor": "onyx",
+    "Researcher": {
+        "voice": "coral",
+        "instructions": (
+            "Speak like a dry-witted, whip-smart reality-TV podcast co-host who loves receipts. "
+            "Conversational, crisp, slightly amused, with natural pauses and emphasis on contradictions."
+        ),
+    },
+    "Editor": {
+        "voice": "ash",
+        "instructions": (
+            "Speak like a cynical, theatrical reality-TV producer co-host. "
+            "Quick-witted, playful, leaning into the drama before snapping into a punchy point."
+        ),
+    },
 }
 
 
@@ -31,17 +43,20 @@ def strip_id3v2(chunk):
     return chunk
 
 
-def synthesize_turn(model, voice, text):
+def synthesize_turn(model, speaker, text):
     """Generate MP3 audio bytes for one spoken turn."""
     key = os.environ.get("OPENAI_API_KEY")
     if not key:
         raise ValueError("Set the OPENAI_API_KEY GitHub Actions secret.")
+    config = VOICES.get(speaker, {"voice": "alloy", "instructions": ""})
     body = {
         "model": model,
-        "voice": voice,
+        "voice": config["voice"],
         "input": text,
         "response_format": "mp3",
     }
+    if model == "gpt-4o-mini-tts" and config["instructions"]:
+        body["instructions"] = config["instructions"]
     request = Request(
         "https://api.openai.com/v1/audio/speech",
         data=json.dumps(body).encode("utf-8"),
@@ -66,8 +81,7 @@ def generate(run_id, model):
         raise ValueError(f"Podcast script for run {run_id} has no playable turns.")
     parts = []
     for index, turn in enumerate(script["turns"]):
-        voice = VOICES.get(turn["speaker"], "alloy")
-        chunk = synthesize_turn(model, voice, turn["line"])
+        chunk = synthesize_turn(model, turn["speaker"], turn["line"])
         parts.append(chunk if index == 0 else strip_id3v2(chunk))
     AUDIO.mkdir(parents=True, exist_ok=True)
     destination = AUDIO / f"{run_id}.mp3"
@@ -78,5 +92,5 @@ def generate(run_id, model):
 if __name__ == "__main__":
     generate(
         os.environ.get("EDITORIAL_RUN_ID", ""),
-        os.environ.get("OPENAI_TTS_MODEL") or "tts-1",
+        os.environ.get("OPENAI_TTS_MODEL") or "gpt-4o-mini-tts",
     )
