@@ -1,61 +1,71 @@
 {
   "status": "script",
-  "episode_title": "The Pause That Raquel Leviss Took Back",
-  "hook": "Listen for what changed at the reunion: not where the affair started, but what Leviss said happened next.",
+  "episode_title": "What Happened to the Pause?",
+  "hook": "The reunion twist wasn’t where the affair started. It was what Leviss said happened next.",
   "turns": [
     {
       "speaker": "Editor",
-      "line": "At the Vanderpump Rules reunion, Tom Sandoval and Raquel Leviss initially said they’d had sex once in August 2022, then stopped for a while.",
+      "line": "At the Vanderpump Rules reunion, Tom Sandoval and Raquel Leviss gave us a timeline with an intermission: sex once in August 2022, then a break.",
       "card_numbers": [
         3
       ]
     },
     {
       "speaker": "Researcher",
-      "line": "Sandoval was specific with Andy Cohen. He said the first time was after a See You Next Tuesday event, five days after the filmed guys’ night.",
+      "line": "Sandoval even gave Andy Cohen a reference point. He said it was after See You Next Tuesday, five days after the filmed guys’ night. Not guys’ night itself.",
       "card_numbers": [
         3
       ]
     },
     {
       "speaker": "Editor",
-      "line": "That’s his timing, not a verified date. So where did the story change?",
+      "line": "Then Part 3 airs, Leviss brings up Scheana Shay’s wedding trip, and—wait. Did this thing start in Mexico?",
+      "card_numbers": [
+        4
+      ]
+    },
+    {
+      "speaker": "Researcher",
+      "line": "Second time. You’ve promoted Mexico. In an interview filmed six days after the reunion taping, Leviss said Mexico was the second time they had sex.",
+      "card_numbers": [
+        4
+      ]
+    },
+    {
+      "speaker": "Editor",
+      "line": "And that wedding trip was in August, too. Okay, that’s a pretty short intermission. Did she say what happened after they got back?",
       "card_numbers": [
         3,
+        4
+      ]
+    },
+    {
+      "speaker": "Researcher",
+      "line": "She said they kept having sex regularly, including at Sandoval and Ariana Madix’s home while Madix was away for her grandmother’s funeral.",
+      "card_numbers": [
+        4
+      ]
+    },
+    {
+      "speaker": "Editor",
+      "line": "So when Part 3 aired on June 7, what we actually got to see was Leviss changing her answer.",
+      "card_numbers": [
+        3,
+        4
+      ]
+    },
+    {
+      "speaker": "Researcher",
+      "line": "Exactly. There’s an airdate for the interview. There’s still no independently verified date for that first night.",
+      "card_numbers": [
+        3,
+        4,
         6
       ]
     },
     {
-      "speaker": "Researcher",
-      "line": "Not on the reunion couch. Six days after the taping, Leviss sat down separately with a producer. That interview aired June 7 in Part 3.",
-      "card_numbers": [
-        4
-      ]
-    },
-    {
       "speaker": "Editor",
-      "line": "That’s where Mexico comes in. The tempting headline is that the affair started on Scheana Shay’s wedding trip. We’re leaving that out.",
-      "card_numbers": [
-        4
-      ]
-    },
-    {
-      "speaker": "Researcher",
-      "line": "Leviss called Mexico the second time they had sex, not the first. And she said they had sex regularly after the trip.",
-      "card_numbers": [
-        4
-      ]
-    },
-    {
-      "speaker": "Researcher",
-      "line": "Both Bravo recaps draw on that same interview. We can hear Leviss change her account; neither recap independently confirms the encounters.",
-      "card_numbers": [
-        4
-      ]
-    },
-    {
-      "speaker": "Editor",
-      "line": "So the correction is about the gap. Leviss didn’t move the first encounter to Mexico. She took back the story that the first encounter stood alone for a while.",
+      "line": "Got it. Mexico didn’t get a new role as opening night. The intermission just got cut.",
       "card_numbers": [
         3,
         4
