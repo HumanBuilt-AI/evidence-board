@@ -74,6 +74,10 @@ jobs:
       - name: Generate podcast audio
         if: inputs.mode == 'audio'
         env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_MODEL_ID: ${{ vars.ELEVENLABS_MODEL_ID }}
+          ELEVENLABS_RESEARCHER_VOICE_ID: ${{ vars.ELEVENLABS_RESEARCHER_VOICE_ID }}
+          ELEVENLABS_EDITOR_VOICE_ID: ${{ vars.ELEVENLABS_EDITOR_VOICE_ID }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_TTS_MODEL: ${{ vars.OPENAI_TTS_MODEL }}
           EDITORIAL_RUN_ID: ${{ inputs.editorial_run_id }}
