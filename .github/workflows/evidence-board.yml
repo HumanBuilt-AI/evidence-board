@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Choose research, the Bake Off comparison, Editorial Desk, or Podcast script
+        description: Choose research, the Bake Off comparison, Editorial Desk, Podcast script, or Podcast audio
         type: choice
-        options: [story, experiment, editorial, podcast]
+        options: [story, experiment, editorial, podcast, audio]
         default: story
       story:
         description: Story to research (leave blank for the Bake Off experiment)
@@ -71,6 +71,14 @@ jobs:
           EDITORIAL_RUN_ID: ${{ inputs.editorial_run_id }}
         run: python3 scripts/podcast.py
 
+      - name: Generate podcast audio
+        if: inputs.mode == 'audio'
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_TTS_MODEL: ${{ vars.OPENAI_TTS_MODEL }}
+          EDITORIAL_RUN_ID: ${{ inputs.editorial_run_id }}
+        run: python3 scripts/audio.py
+
       - name: Build dashboard
         run: python3 scripts/board.py build _site
 
@@ -84,7 +92,7 @@ jobs:
           fi
 
       - name: Save Editorial Desk result
-        if: inputs.mode == 'editorial' || inputs.mode == 'podcast'
+        if: inputs.mode == 'editorial' || inputs.mode == 'podcast' || inputs.mode == 'audio'
         env:
           EDITORIAL_RUN_ID: ${{ inputs.editorial_run_id }}
           HAS_REVISION_NOTE: ${{ inputs.editorial_revision_note != '' }}
@@ -92,12 +100,16 @@ jobs:
         run: |
           run_id="$EDITORIAL_RUN_ID"
           output="data/editorial"
-          if [ "$RUN_MODE" = "podcast" ]; then
+          ext="json"
+          if [ "$RUN_MODE" = "audio" ]; then
+            output="data/audio"
+            ext="mp3"
+          elif [ "$RUN_MODE" = "podcast" ]; then
             output="data/podcast"
           elif [ "$HAS_REVISION_NOTE" = true ]; then
             output="data/editorial-revisions"
           fi
-          git add "$output/${run_id}.json"
+          git add "$output/${run_id}.${ext}"
           if ! git diff --cached --quiet; then
             git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Save Editorial Desk result for ${run_id}"
             git push origin HEAD:main

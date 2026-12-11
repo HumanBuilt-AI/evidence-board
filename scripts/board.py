@@ -187,6 +187,7 @@ def build(directory):
     board["editorial"] = {}
     board["editorialRevisions"] = {}
     board["podcast"] = {}
+    board["audio"] = {}
     for path in sorted(RUNS.glob("*.json"), key=lambda item: int(item.stem)):
         record = load(path)
         key = f"run-{path.stem}"
@@ -206,6 +207,9 @@ def build(directory):
             podcast = DATA / "podcast" / path.name
             if podcast.is_file():
                 board["podcast"][key] = load(podcast)
+            audio = DATA / "audio" / f"{path.stem}.mp3"
+            if audio.is_file():
+                board["audio"][key] = f"./audio/{path.stem}.mp3"
         board["latest"] = key
     board["shows"] = []
     if SHOWS.is_dir():
@@ -228,6 +232,9 @@ def build(directory):
     assets_src = ROOT / "site" / "assets"
     if assets_src.is_dir():
         shutil.copytree(assets_src, directory / "assets", dirs_exist_ok=True)
+    audio_src = DATA / "audio"
+    if audio_src.is_dir():
+        shutil.copytree(audio_src, directory / "audio", dirs_exist_ok=True)
     (directory / "index.html").write_text(template.replace("__BOARD_DATA__", embedded), encoding="utf-8")
 
 
