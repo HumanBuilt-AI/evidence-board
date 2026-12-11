@@ -1,0 +1,66 @@
+{
+  "status": "script",
+  "episode_title": "The Pause That Raquel Leviss Took Back",
+  "hook": "Listen for what changed at the reunion: not where the affair started, but what Leviss said happened next.",
+  "turns": [
+    {
+      "speaker": "Editor",
+      "line": "At the Vanderpump Rules reunion, Tom Sandoval and Raquel Leviss initially said they’d had sex once in August 2022, then stopped for a while.",
+      "card_numbers": [
+        3
+      ]
+    },
+    {
+      "speaker": "Researcher",
+      "line": "Sandoval was specific with Andy Cohen. He said the first time was after a See You Next Tuesday event, five days after the filmed guys’ night.",
+      "card_numbers": [
+        3
+      ]
+    },
+    {
+      "speaker": "Editor",
+      "line": "That’s his timing, not a verified date. So where did the story change?",
+      "card_numbers": [
+        3,
+        6
+      ]
+    },
+    {
+      "speaker": "Researcher",
+      "line": "Not on the reunion couch. Six days after the taping, Leviss sat down separately with a producer. That interview aired June 7 in Part 3.",
+      "card_numbers": [
+        4
+      ]
+    },
+    {
+      "speaker": "Editor",
+      "line": "That’s where Mexico comes in. The tempting headline is that the affair started on Scheana Shay’s wedding trip. We’re leaving that out.",
+      "card_numbers": [
+        4
+      ]
+    },
+    {
+      "speaker": "Researcher",
+      "line": "Leviss called Mexico the second time they had sex, not the first. And she said they had sex regularly after the trip.",
+      "card_numbers": [
+        4
+      ]
+    },
+    {
+      "speaker": "Researcher",
+      "line": "Both Bravo recaps draw on that same interview. We can hear Leviss change her account; neither recap independently confirms the encounters.",
+      "card_numbers": [
+        4
+      ]
+    },
+    {
+      "speaker": "Editor",
+      "line": "So the correction is about the gap. Leviss didn’t move the first encounter to Mexico. She took back the story that the first encounter stood alone for a while.",
+      "card_numbers": [
+        3,
+        4
+      ]
+    }
+  ],
+  "reason": ""
+}
