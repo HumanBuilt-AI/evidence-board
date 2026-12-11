@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Choose research, the Bake Off comparison, or Editorial Desk
+        description: Choose research, the Bake Off comparison, Editorial Desk, or Podcast script
         type: choice
-        options: [story, experiment, editorial]
+        options: [story, experiment, editorial, podcast]
         default: story
       story:
         description: Story to research (leave blank for the Bake Off experiment)
@@ -63,6 +63,14 @@ jobs:
           EDITORIAL_RUN_ID: ${{ inputs.editorial_run_id }}
         run: python3 scripts/editorial.py
 
+      - name: Generate podcast script
+        if: inputs.mode == 'podcast'
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+          EDITORIAL_RUN_ID: ${{ inputs.editorial_run_id }}
+        run: python3 scripts/podcast.py
+
       - name: Build dashboard
         run: python3 scripts/board.py build _site
 
@@ -76,14 +84,17 @@ jobs:
           fi
 
       - name: Save Editorial Desk result
-        if: inputs.mode == 'editorial'
+        if: inputs.mode == 'editorial' || inputs.mode == 'podcast'
         env:
           EDITORIAL_RUN_ID: ${{ inputs.editorial_run_id }}
           HAS_REVISION_NOTE: ${{ inputs.editorial_revision_note != '' }}
+          RUN_MODE: ${{ inputs.mode }}
         run: |
           run_id="$EDITORIAL_RUN_ID"
           output="data/editorial"
-          if [ "$HAS_REVISION_NOTE" = true ]; then
+          if [ "$RUN_MODE" = "podcast" ]; then
+            output="data/podcast"
+          elif [ "$HAS_REVISION_NOTE" = true ]; then
             output="data/editorial-revisions"
           fi
           git add "$output/${run_id}.json"

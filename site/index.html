@@ -421,6 +421,32 @@
       resize: vertical;
     }
     .editorial-review-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 10px; }
+    .podcast-header { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 8px 12px; margin-bottom: 10px; }
+    .podcast-title { margin: 0; font-size: 15px; font-weight: 650; line-height: 1.3; }
+    .podcast-hook { margin: 4px 0 0; color: var(--muted); font-size: 13px; font-style: italic; }
+    .podcast-turns { display: grid; gap: 10px; margin: 12px 0 0; padding: 0; list-style: none; }
+    .podcast-turn {
+      display: grid;
+      grid-template-columns: 26px minmax(0, 1fr);
+      gap: 2px 10px;
+      padding: 9px 11px;
+      background: var(--subtle);
+      border-radius: 6px;
+    }
+    .podcast-turn .avatar-tile { width: 26px; height: 26px; margin-top: 1px; }
+    .podcast-turn-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+    .podcast-speaker { font-size: 12px; font-weight: 650; }
+    .podcast-line { margin: 3px 0 0; font-size: 13px; line-height: 1.48; }
+    .podcast-turn-cards { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+    .podcast-turn-cards a {
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      text-decoration: none;
+    }
+    .podcast-turn-cards a:hover { border-color: var(--link); text-decoration: underline; }
     #editorial-review-status { margin: 0; color: var(--muted); font-size: 12px; }
     #clear-editorial-review {
       padding: 0;
@@ -689,6 +715,23 @@
               <button type="button" id="clear-editorial-review" hidden>Clear review</button>
               <button class="action" type="button" id="export-editorial-examples" hidden disabled>Export review examples</button>
             </div>
+          </div>
+        </details>
+
+        <details class="drawer" id="podcast-drawer" hidden>
+          <summary>
+            <span class="label">3 · Podcast cut</span>
+            <span class="drawer-summary-meta" id="podcast-summary-meta"></span>
+          </summary>
+          <div class="drawer-body">
+            <div class="podcast-header">
+              <div>
+                <h3 class="podcast-title" id="podcast-title"></h3>
+                <p class="podcast-hook" id="podcast-hook"></p>
+              </div>
+              <button class="action" type="button" id="copy-podcast">Copy script</button>
+            </div>
+            <ol class="podcast-turns" id="podcast-turns"></ol>
           </div>
         </details>
       </aside>
@@ -1431,6 +1474,17 @@
       tab.addEventListener('click', () => setEditorialView(tab.dataset.editorialTab));
     }
 
+    function linkEvidenceCard(number) {
+      applyFilter(filters[0]);
+      for (const item of claimList.children) item.classList.remove('is-linked');
+      const card = claimList.children[number - 1];
+      if (!card) return;
+      card.open = true;
+      card.classList.add('is-linked');
+      card.querySelector('summary').focus();
+      card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+
     function renderEditorialVersion(result, version, comparing) {
       const node = editorialVersionTemplate.content.firstElementChild.cloneNode(true);
       node.dataset.version = version;
@@ -1450,14 +1504,7 @@
         link.addEventListener('click', event => {
           if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
           event.preventDefault();
-          applyFilter(filters[0]);
-          for (const item of claimList.children) item.classList.remove('is-linked');
-          const card = claimList.children[number - 1];
-          if (!card) return;
-          card.open = true;
-          card.classList.add('is-linked');
-          card.querySelector('summary').focus();
-          card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          linkEvidenceCard(number);
         });
         return link;
       }));
@@ -1474,6 +1521,87 @@
       return node;
     }
 
+    const podcastDrawer = document.querySelector('#podcast-drawer');
+    const podcastTitle = document.querySelector('#podcast-title');
+    const podcastHook = document.querySelector('#podcast-hook');
+    const podcastTurns = document.querySelector('#podcast-turns');
+    const podcastMeta = document.querySelector('#podcast-summary-meta');
+    const copyPodcast = document.querySelector('#copy-podcast');
+    let activePodcastText = '';
+
+    copyPodcast.addEventListener('click', async () => {
+      if (!activePodcastText) return;
+      try {
+        await navigator.clipboard.writeText(activePodcastText);
+        copyPodcast.textContent = 'Copied';
+      } catch {
+        copyPodcast.textContent = 'Copy failed';
+      }
+      setTimeout(() => { copyPodcast.textContent = 'Copy script'; }, 1600);
+    });
+
+    function showPodcast(key) {
+      const script = board.podcast?.[key];
+      podcastDrawer.hidden = !script || script.status !== 'script';
+      activePodcastText = '';
+      if (podcastDrawer.hidden) return;
+      podcastTitle.textContent = script.episode_title;
+      podcastHook.textContent = script.hook;
+      podcastMeta.textContent = script.turns.length + ' turns';
+      activePodcastText = [
+        script.episode_title,
+        script.hook,
+        '',
+        ...script.turns.map(t => `${t.speaker}: ${t.line}`),
+      ].join('\n');
+      podcastTurns.replaceChildren(...script.turns.map(turn => {
+        const item = document.createElement('li');
+        item.className = 'podcast-turn';
+        const agentId = turn.speaker === 'Researcher' ? 'tape-librarian' : 'editorial-desk';
+        const tile = document.createElement('span');
+        tile.className = 'avatar-tile';
+        tile.setAttribute('aria-hidden', 'true');
+        const fallback = document.createElement('span');
+        fallback.dataset.avatarFallback = agentId;
+        const img = document.createElement('img');
+        img.dataset.agentAvatar = agentId;
+        img.alt = '';
+        applyAvatarTile(img, fallback, savedAvatar(agentId) || agents[agentId].defaultSrc, agents[agentId].initials);
+        tile.append(fallback, img);
+
+        const body = document.createElement('div');
+        const head = document.createElement('div');
+        head.className = 'podcast-turn-head';
+        const speaker = document.createElement('span');
+        speaker.className = 'podcast-speaker';
+        speaker.textContent = turn.speaker;
+        head.append(speaker);
+        if (turn.card_numbers?.length) {
+          const cards = document.createElement('span');
+          cards.className = 'podcast-turn-cards';
+          for (const number of turn.card_numbers) {
+            const link = document.createElement('a');
+            link.href = '#evidence-card-' + number;
+            link.textContent = 'Card ' + number;
+            link.addEventListener('click', event => {
+              if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+              event.preventDefault();
+              linkEvidenceCard(number);
+            });
+            cards.append(link);
+          }
+          head.append(cards);
+        }
+        const line = document.createElement('p');
+        line.className = 'podcast-line';
+        line.textContent = turn.line;
+        body.append(head, line);
+        item.append(tile, body);
+        return item;
+      }));
+      podcastDrawer.open = true;
+    }
+
     function showEditorial(key) {
       const run = key.match(/^run-([0-9]+)$/);
       editorialPanel.hidden = !run || !Object.hasOwn(examples, key);
@@ -1482,6 +1610,7 @@
         editorialPanel.removeAttribute('data-view');
         editorialTabs.hidden = true;
         openEditorialReview(key, false);
+        showPodcast('');
         return;
       }
       editorialRun.textContent = run[1];
@@ -1499,6 +1628,7 @@
       if (pitched) editorialVersions.append(renderEditorialVersion(result, 'original', comparing));
       setEditorialView(comparing ? 'revised' : 'original');
       openEditorialReview(key, pitched);
+      showPodcast(key);
       const status = document.querySelector('#editorial-status');
       status.hidden = pitched;
       status.textContent = result?.reason || 'No Editorial Desk result yet.';

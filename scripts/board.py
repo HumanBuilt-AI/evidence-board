@@ -186,6 +186,7 @@ def build(directory):
     board["comparisons"] = {}
     board["editorial"] = {}
     board["editorialRevisions"] = {}
+    board["podcast"] = {}
     for path in sorted(RUNS.glob("*.json"), key=lambda item: int(item.stem)):
         record = load(path)
         key = f"run-{path.stem}"
@@ -202,6 +203,9 @@ def build(directory):
                 revision = DATA / "editorial-revisions" / path.name
                 if revision.is_file():
                     board["editorialRevisions"][key] = load(revision)
+            podcast = DATA / "podcast" / path.name
+            if podcast.is_file():
+                board["podcast"][key] = load(podcast)
         board["latest"] = key
     board["shows"] = []
     if SHOWS.is_dir():
