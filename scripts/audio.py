@@ -1,4 +1,4 @@
-"""Synthesize a 2-host MP3 episode from a saved podcast script using OpenAI TTS."""
+"""Synthesize a 2-host MP3 episode from a saved podcast script (ElevenLabs Dialogue or OpenAI TTS)."""
 import json
 import os
 import re
@@ -9,7 +9,11 @@ from board import DATA, load
 from podcast import PODCAST
 
 AUDIO = DATA / "audio"
-VOICES = {
+ELEVENLABS_VOICES = {
+    "Researcher": "EXAVITQu4vr4xnSDxMaL",  # Sarah
+    "Editor": "CwhRBWXzGAHq8TQ4Fs17",      # Roger
+}
+OPENAI_VOICES = {
     "Researcher": {
         "voice": "coral",
         "instructions": (
@@ -43,12 +47,46 @@ def strip_id3v2(chunk):
     return chunk
 
 
-def synthesize_turn(model, speaker, text):
-    """Generate MP3 audio bytes for one spoken turn."""
+def synthesize_elevenlabs_dialogue(turns, model_id):
+    """Generate a continuous multi-speaker MP3 via ElevenLabs Text-to-Dialogue."""
+    key = os.environ.get("ELEVENLABS_API_KEY")
+    if not key:
+        raise ValueError("Set the ELEVENLABS_API_KEY GitHub Actions secret.")
+    researcher_voice = os.environ.get("ELEVENLABS_RESEARCHER_VOICE_ID") or ELEVENLABS_VOICES["Researcher"]
+    editor_voice = os.environ.get("ELEVENLABS_EDITOR_VOICE_ID") or ELEVENLABS_VOICES["Editor"]
+    voice_map = {"Researcher": researcher_voice, "Editor": editor_voice}
+    body = {
+        "inputs": [{"text": turn["line"], "voice_id": voice_map[turn["speaker"]]} for turn in turns],
+        "model_id": model_id,
+    }
+    request = Request(
+        "https://api.elevenlabs.io/v1/text-to-dialogue",
+        data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
+        headers={
+            "xi-api-key": key,
+            "Content-Type": "application/json",
+            "Accept": "audio/mpeg",
+        },
+        method="POST",
+    )
+    try:
+        with urlopen(request, timeout=180) as response:
+            return response.read()
+    except HTTPError as error:
+        detail = ""
+        try:
+            detail = error.read().decode("utf-8", errors="ignore")[:300]
+        except Exception:
+            pass
+        raise ValueError(f"ElevenLabs Text-to-Dialogue received HTTP {error.code}: {detail}".strip()) from None
+
+
+def synthesize_openai_turn(model, speaker, text):
+    """Generate MP3 audio bytes for one spoken turn via OpenAI TTS."""
     key = os.environ.get("OPENAI_API_KEY")
     if not key:
-        raise ValueError("Set the OPENAI_API_KEY GitHub Actions secret.")
-    config = VOICES.get(speaker, {"voice": "alloy", "instructions": ""})
+        raise ValueError("Set ELEVENLABS_API_KEY or OPENAI_API_KEY in GitHub Actions secrets.")
+    config = OPENAI_VOICES.get(speaker, {"voice": "alloy", "instructions": ""})
     body = {
         "model": model,
         "voice": config["voice"],
@@ -70,7 +108,7 @@ def synthesize_turn(model, speaker, text):
         raise ValueError(f"OpenAI TTS received HTTP {error.code}.") from None
 
 
-def generate(run_id, model):
+def generate(run_id, model=None):
     if not re.fullmatch(r"[0-9]+", run_id):
         raise ValueError("Enter the numeric ID of a saved story run.")
     script_path = PODCAST / f"{run_id}.json"
@@ -79,18 +117,23 @@ def generate(run_id, model):
     script = load(script_path)
     if script.get("status") != "script" or not script.get("turns"):
         raise ValueError(f"Podcast script for run {run_id} has no playable turns.")
-    parts = []
-    for index, turn in enumerate(script["turns"]):
-        chunk = synthesize_turn(model, turn["speaker"], turn["line"])
-        parts.append(chunk if index == 0 else strip_id3v2(chunk))
+
+    if os.environ.get("ELEVENLABS_API_KEY"):
+        eleven_model = model or os.environ.get("ELEVENLABS_MODEL_ID") or "eleven_v3"
+        audio_bytes = synthesize_elevenlabs_dialogue(script["turns"], eleven_model)
+    else:
+        openai_model = model or os.environ.get("OPENAI_TTS_MODEL") or "gpt-4o-mini-tts"
+        parts = []
+        for index, turn in enumerate(script["turns"]):
+            chunk = synthesize_openai_turn(openai_model, turn["speaker"], turn["line"])
+            parts.append(chunk if index == 0 else strip_id3v2(chunk))
+        audio_bytes = b"".join(parts)
+
     AUDIO.mkdir(parents=True, exist_ok=True)
     destination = AUDIO / f"{run_id}.mp3"
-    destination.write_bytes(b"".join(parts))
+    destination.write_bytes(audio_bytes)
     print(f"Saved podcast audio for research run {run_id} ({destination.stat().st_size} bytes).")
 
 
 if __name__ == "__main__":
-    generate(
-        os.environ.get("EDITORIAL_RUN_ID", ""),
-        os.environ.get("OPENAI_TTS_MODEL") or "gpt-4o-mini-tts",
-    )
+    generate(os.environ.get("EDITORIAL_RUN_ID", ""))
