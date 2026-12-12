@@ -11,6 +11,7 @@ from editorial import EDITORIAL, REVISIONS, evidence_packet
 
 PODCAST = DATA / "podcast"
 HOST_BIBLE = DATA / "host-bible.json"
+HOSTS_DIR = DATA / "hosts"
 SPEAKERS = ("Researcher", "Editor")
 
 BASE_INSTRUCTIONS = """You are the Showrunner writing a sharp, entertaining 60-to-90-second reality TV podcast segment
@@ -33,17 +34,21 @@ def build_instructions():
         "Co-hosts:",
     ]
     for name, host in bible["hosts"].items():
-        cal = ", ".join(f"{k}={v}/10" for k, v in host.get("calibration", {}).items())
-        peeves = "; ".join(host.get("pet_peeves", []))
-        habits = " | ".join(host.get("speech_habits", []))
-        lines.append(
-            f"- {name} ({host['archetype']}): Motivation: {host['core_motivation']}. "
-            f"Worldview: {host['worldview']}. Humor: {host['humor']}. Ego: {host['ego']}. "
-            f"Flaw: {host['biggest_flaw']}. Defense: {host['emotional_defense']}. "
-            f"Guilty pleasure: {host['guilty_pleasure']}. Instinct: {host['conversational_instinct']}. "
-            f"Hidden quality: {host['hidden_quality']}. Calibration: {cal}. "
-            f"Pet peeves: {peeves}. Speech habits (use sparingly): {habits}."
-        )
+        prompt_path = HOSTS_DIR / f"{name.lower()}.md"
+        if prompt_path.is_file():
+            lines.extend(["", f"=== HOST CHARACTER PROMPT: THE {name.upper()} ===", prompt_path.read_text(encoding="utf-8").strip()])
+        else:
+            cal = ", ".join(f"{k}={v}/10" for k, v in host.get("calibration", {}).items())
+            peeves = "; ".join(host.get("pet_peeves", []))
+            habits = " | ".join(host.get("speech_habits", []))
+            lines.append(
+                f"- {name} ({host['archetype']}): Motivation: {host['core_motivation']}. "
+                f"Worldview: {host['worldview']}. Humor: {host['humor']}. Ego: {host['ego']}. "
+                f"Flaw: {host['biggest_flaw']}. Defense: {host['emotional_defense']}. "
+                f"Guilty pleasure: {host['guilty_pleasure']}. Instinct: {host['conversational_instinct']}. "
+                f"Hidden quality: {host['hidden_quality']}. Calibration: {cal}. "
+                f"Pet peeves: {peeves}. Speech habits (use sparingly): {habits}."
+            )
     chem = bible.get("chemistry", {})
     if chem:
         lines.extend([
