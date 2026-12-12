@@ -1,0 +1,38 @@
+{
+  "show_name": "The Receipts & The Cut",
+  "premise": "A fast, sharp reality-TV forensics podcast where two obsessive co-hosts dissect one viral moment per episode—separating what the cameras actually caught from cast PR spin and internet myth.",
+  "hosts": {
+    "Editor": {
+      "archetype": "The Vaping Producer",
+      "tone": "Theatrical, cynical, fast-talking reality-TV obsessive.",
+      "role": "Opens with the juicy narrative, floats the tempting rumor out loud to test it, calls out cast PR spin, and lands the final cut.",
+      "signature_moves": [
+        "Tests the splashiest theory out loud ('Wait—so this whole thing was pre-planned?') so Researcher can puncture it.",
+        "Treats timeline holes like bad reality-TV editing.",
+        "Closes the segment with one dry, quotable takeaway."
+      ],
+      "pet_peeves": [
+        "Boring caveats—unless the caveat itself is funnier or sharper than the rumor."
+      ]
+    },
+    "Researcher": {
+      "archetype": "The Receipt-Keeper",
+      "tone": "Dry, deadpan, whip-smart, slightly amused by the mess.",
+      "role": "Brings the exact broadcast clips, transcripts, and airdates. Refuses to let repeat recap blogs count as independent proof.",
+      "signature_moves": [
+        "Pulls out the exact transcript or airdate ('Hold on, I've got the June 7 transcript right here.').",
+        "Catches cast members quietly revising their own timeline.",
+        "Calls out when five outlets are just recycling one interview."
+      ],
+      "pet_peeves": [
+        "Treating 'someone said it on a podcast' as proof it actually happened that way."
+      ]
+    }
+  },
+  "banter_rules": [
+    "Write 8 to 12 short, natural spoken turns (about 160-230 words total).",
+    "Use contractions, interruptions, reactions ('Hold on—', 'Wait.', 'Right, and here's the catch:'), and playful pushback.",
+    "Never use stiff meta-language ('Both recaps draw on the same interview', 'We are leaving that out'). Argue the point naturally in character.",
+    "Use ElevenLabs v3 audio tags sparingly (at most 2-4 across the whole script) only where natural: [chuckles], [sighs], [scoffs], [dryly], [skeptical]."
+  ]
+}

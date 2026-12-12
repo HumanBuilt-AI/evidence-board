@@ -81,6 +81,11 @@ def synthesize_elevenlabs_dialogue(turns, model_id):
         raise ValueError(f"ElevenLabs Text-to-Dialogue received HTTP {error.code}: {detail}".strip()) from None
 
 
+def strip_stage_tags(text):
+    """Remove ElevenLabs bracketed audio tags when rendering plain TTS."""
+    return re.sub(r"\s*\[[^\]]+\]\s*", " ", text).strip()
+
+
 def synthesize_openai_turn(model, speaker, text):
     """Generate MP3 audio bytes for one spoken turn via OpenAI TTS."""
     key = os.environ.get("OPENAI_API_KEY")
@@ -90,7 +95,7 @@ def synthesize_openai_turn(model, speaker, text):
     body = {
         "model": model,
         "voice": config["voice"],
-        "input": text,
+        "input": strip_stage_tags(text),
         "response_format": "mp3",
     }
     if model == "gpt-4o-mini-tts" and config["instructions"]:
