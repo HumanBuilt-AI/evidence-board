@@ -18,8 +18,8 @@ DEFAULT_OUTPUT_FORMAT = "mp3_44100_128"
 DEFAULT_STABILITY = 0.30
 RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
 ELEVENLABS_VOICES = {
-    "Researcher": "xVkEQA0XsmAfmxLLtqfT",  # The Researcher
-    "Editor": "mI5WV24WKrL7wDMZdp0R",      # The Editor
+    "Researcher": "1SM7GgM6IMuvQlz2BwM3",  # The Researcher
+    "Editor": "f1FbEx0BXrcIZphRWWmL",      # The Editor
 }
 OPENAI_VOICES = {
     "Researcher": {
