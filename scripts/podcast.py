@@ -64,6 +64,15 @@ def build_instructions():
     if bible.get("avoid"):
         lines.extend(["", "Actively avoid:"])
         lines.extend(f"- {item}" for item in bible["avoid"])
+    auth = bible.get("conversational_authenticity", {})
+    if auth:
+        lines.extend(["", "Conversational authenticity:", f"- {auth.get('core_stance', '')}"])
+        for section in ("conversation", "humor", "character_and_performance"):
+            for rule in auth.get(section, []):
+                lines.append(f"- {rule}")
+        if auth.get("silent_quality_check"):
+            lines.append("Silently revise before returning if any line fails:")
+            lines.extend(f"- {q}" for q in auth["silent_quality_check"])
     return "\n".join(lines)
 
 TURN_SCHEMA = object_schema(
