@@ -1,0 +1,92 @@
+{
+  "status": "script",
+  "episode_title": "New Coke: The Sip Wasn’t a Vote",
+  "hook": "If I pick your soda in a blind tasting, what have I agreed to, exactly?",
+  "turns": [
+    {
+      "speaker": "Researcher",
+      "line": "At the April 1985 launch, Coca-Cola officials said New Coke won a blind tasting, 55 percent to 45. And before you ask—",
+      "card_numbers": [
+        1
+      ]
+    },
+    {
+      "speaker": "Editor",
+      "line": "Not Pepsi, then.",
+      "card_numbers": [
+        1
+      ]
+    },
+    {
+      "speaker": "Researcher",
+      "line": "The original Coke.",
+      "card_numbers": [
+        1
+      ]
+    },
+    {
+      "speaker": "Editor",
+      "line": "Go on. You’ve got a footnote.",
+      "card_numbers": []
+    },
+    {
+      "speaker": "Researcher",
+      "line": "A small one. Officials said about 190,000 consumers took part in the company’s research. We don’t know how many did that particular comparison.",
+      "card_numbers": [
+        1
+      ]
+    },
+    {
+      "speaker": "Editor",
+      "line": "I’ve come around on the footnotes. A little. But give me any number of tasters you like: if I point to the cup I like better, I haven’t told you to quit making the other one.",
+      "card_numbers": [
+        1
+      ]
+    },
+    {
+      "speaker": "Researcher",
+      "line": "I’ll take “a little.” On June 7, CBS interviewed upset customers on the evening news. In its coverage, CBS also reported that people in Seattle set up a hotline—",
+      "card_numbers": [
+        2
+      ]
+    },
+    {
+      "speaker": "Editor",
+      "line": "To get Coke back?",
+      "card_numbers": [
+        2
+      ]
+    },
+    {
+      "speaker": "Researcher",
+      "line": "The original, yes. People collected signatures in California, too. That’s organized opposition. It’s not a national taste test.",
+      "card_numbers": [
+        2
+      ]
+    },
+    {
+      "speaker": "Editor",
+      "line": "I could pick New Coke and sign that petition on my way home.",
+      "card_numbers": [
+        1,
+        2
+      ]
+    },
+    {
+      "speaker": "Researcher",
+      "line": "Exactly. On July 10, ABC reported the original was coming back as Coca-Cola Classic. The company said it would sell both formulas. The Atlanta press conference was the next day.",
+      "card_numbers": [
+        3
+      ]
+    },
+    {
+      "speaker": "Editor",
+      "line": "Both. That’s the part I like. Now I get the same choice the tasters got.",
+      "card_numbers": [
+        1,
+        3
+      ]
+    }
+  ],
+  "reason": ""
+}
