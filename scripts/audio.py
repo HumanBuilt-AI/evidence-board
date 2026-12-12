@@ -58,6 +58,9 @@ def synthesize_elevenlabs_dialogue(turns, model_id):
     body = {
         "inputs": [{"text": turn["line"], "voice_id": voice_map[turn["speaker"]]} for turn in turns],
         "model_id": model_id,
+        "settings": {
+            "stability": float(os.environ.get("ELEVENLABS_STABILITY") or "0.30"),
+        },
     }
     request = Request(
         "https://api.elevenlabs.io/v1/text-to-dialogue",
