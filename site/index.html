@@ -1543,6 +1543,10 @@
       setTimeout(() => { copyPodcast.textContent = 'Copy script'; }, 1600);
     });
 
+    function cleanPodcastLine(text) {
+      return text.replace(/\s*\[[^\]]+\]\s*/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+
     function showPodcast(key) {
       const script = board.podcast?.[key];
       podcastDrawer.hidden = !script || script.status !== 'script';
@@ -1563,7 +1567,7 @@
         script.episode_title,
         script.hook,
         '',
-        ...script.turns.map(t => `${t.speaker}: ${t.line}`),
+        ...script.turns.map(t => `${t.speaker}: ${cleanPodcastLine(t.line)}`),
       ].join('\n');
       podcastTurns.replaceChildren(...script.turns.map(turn => {
         const item = document.createElement('li');
@@ -1605,7 +1609,7 @@
         }
         const line = document.createElement('p');
         line.className = 'podcast-line';
-        line.textContent = turn.line;
+        line.textContent = cleanPodcastLine(turn.line);
         body.append(head, line);
         item.append(tile, body);
         return item;
