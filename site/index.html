@@ -425,6 +425,23 @@
     .podcast-title { margin: 0; font-size: 15px; font-weight: 650; line-height: 1.3; }
     .podcast-hook { margin: 4px 0 0; color: var(--muted); font-size: 13px; font-style: italic; }
     .podcast-audio { display: block; width: 100%; height: 36px; margin: 10px 0 2px; }
+    .live-hosts {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 10px;
+      margin: 10px 0 2px;
+      padding: 9px 11px;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    .live-hosts-label { font-size: 12px; color: var(--muted); }
+    .live-hosts-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .live-host-active { font-weight: 650; border-color: var(--link); }
+    .live-host-stage { margin-top: 8px; }
+    .live-host-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 12px; color: var(--muted); }
     .podcast-turns { display: grid; gap: 10px; margin: 12px 0 0; padding: 0; list-style: none; }
     .podcast-turn {
       display: grid;
@@ -733,6 +750,14 @@
               <button class="action" type="button" id="copy-podcast">Copy script</button>
             </div>
             <audio class="podcast-audio" id="podcast-audio" controls preload="metadata" hidden></audio>
+            <div class="live-hosts" id="live-hosts">
+              <span class="live-hosts-label">Talk live with the hosts</span>
+              <div class="live-hosts-actions">
+                <button class="action" type="button" data-live-host="researcher" aria-pressed="false">Talk to The Researcher</button>
+                <button class="action" type="button" data-live-host="editor" aria-pressed="false">Talk to The Editor</button>
+              </div>
+            </div>
+            <div class="live-host-stage" id="live-host-stage" hidden></div>
             <ol class="podcast-turns" id="podcast-turns"></ol>
           </div>
         </details>
@@ -1530,7 +1555,58 @@
     const podcastTurns = document.querySelector('#podcast-turns');
     const podcastMeta = document.querySelector('#podcast-summary-meta');
     const copyPodcast = document.querySelector('#copy-podcast');
+    const liveHostButtons = Array.from(document.querySelectorAll('[data-live-host]'));
+    const liveHostStage = document.querySelector('#live-host-stage');
+    const LIVE_VOICE_AGENTS = {
+      researcher: { label: 'The Researcher', agentId: 'agent_8701m9nhxwr6f58br60rpp3krtgk' },
+      editor: { label: 'The Editor', agentId: 'agent_7301m9nhxz84exasm80ev9j649cc' },
+    };
+    let activeLiveHost = '';
+    let convaiScriptLoaded = false;
     let activePodcastText = '';
+
+    function ensureConvaiWidgetScript() {
+      if (convaiScriptLoaded) return;
+      convaiScriptLoaded = true;
+      const script = document.createElement('script');
+      script.src = 'https://unpkg.com/@elevenlabs/convai-widget-embed';
+      script.async = true;
+      document.head.appendChild(script);
+    }
+
+    function renderLiveHost(hostKey) {
+      activeLiveHost = activeLiveHost === hostKey ? '' : hostKey;
+      liveHostButtons.forEach(btn => {
+        const selected = btn.dataset.liveHost === activeLiveHost;
+        btn.setAttribute('aria-pressed', String(selected));
+        btn.classList.toggle('live-host-active', selected);
+      });
+      if (!activeLiveHost || !LIVE_VOICE_AGENTS[activeLiveHost]) {
+        liveHostStage.hidden = true;
+        liveHostStage.replaceChildren();
+        return;
+      }
+      ensureConvaiWidgetScript();
+      const host = LIVE_VOICE_AGENTS[activeLiveHost];
+      const widget = document.createElement('elevenlabs-convai');
+      widget.setAttribute('agent-id', host.agentId);
+      const links = document.createElement('div');
+      links.className = 'live-host-links';
+      const note = document.createElement('span');
+      note.textContent = `${host.label} voice session ready.`;
+      const talkLink = document.createElement('a');
+      talkLink.href = `https://elevenlabs.io/app/talk-to?agent_id=${encodeURIComponent(host.agentId)}`;
+      talkLink.target = '_blank';
+      talkLink.rel = 'noopener';
+      talkLink.textContent = `Open ${host.label} in ElevenLabs ↗`;
+      links.append(note, talkLink);
+      liveHostStage.replaceChildren(links, widget);
+      liveHostStage.hidden = false;
+    }
+
+    liveHostButtons.forEach(btn => {
+      btn.addEventListener('click', () => renderLiveHost(btn.dataset.liveHost));
+    });
 
     copyPodcast.addEventListener('click', async () => {
       if (!activePodcastText) return;
