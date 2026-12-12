@@ -33,12 +33,8 @@ def build_instructions():
         "Co-hosts:",
     ]
     for name, host in bible["hosts"].items():
-        moves = " ".join(host.get("signature_moves", []))
-        peeves = " ".join(host.get("pet_peeves", []))
-        lines.append(
-            f"- {name} ({host['archetype']}): {host['tone']} {host['role']} "
-            f"Signature moves: {moves} Pet peeves: {peeves}".strip()
-        )
+        traits = "; ".join(f"{k.replace('_', ' ')}: {v}" for k, v in host.items())
+        lines.append(f"- {name}: {traits}.")
     lines.extend(["", "Banter & delivery rules:"])
     for rule in bible.get("banter_rules", []):
         lines.append(f"- {rule}")
