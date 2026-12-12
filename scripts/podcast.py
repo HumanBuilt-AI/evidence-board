@@ -12,6 +12,7 @@ from editorial import EDITORIAL, REVISIONS, evidence_packet
 PODCAST = DATA / "podcast"
 HOST_BIBLE = DATA / "host-bible.json"
 HOSTS_DIR = DATA / "hosts"
+HOST_MEMORY = HOSTS_DIR / "memory.json"
 SPEAKERS = ("Researcher", "Editor")
 
 BASE_INSTRUCTIONS = """You are the Showrunner writing a sharp, entertaining 60-to-90-second reality TV podcast segment
@@ -69,6 +70,23 @@ def build_instructions():
     if bible.get("avoid"):
         lines.extend(["", "Actively avoid:"])
         lines.extend(f"- {item}" for item in bible["avoid"])
+    if bible.get("calibration", {}).get("dimensions"):
+        lines.extend(["", "Personality calibration (1-10 behavioral reference):"])
+        for dim, scores in bible["calibration"]["dimensions"].items():
+            lines.append(f"- {dim.replace('_', ' ')}: Editor {scores['Editor']}/10, Researcher {scores['Researcher']}/10")
+    if bible.get("emotional_reactions"):
+        lines.extend(["", "Emotional reactions to stimuli:"])
+        for item in bible["emotional_reactions"]:
+            lines.append(f"- {item['trigger']}: Editor -> {item['Editor']} | Researcher -> {item['Researcher']}")
+    if HOST_MEMORY.is_file():
+        mem = load(HOST_MEMORY)
+        if mem.get("relationship_memory"):
+            lines.extend(["", "Relationship memory:"])
+            lines.extend(f"- {m}" for m in mem["relationship_memory"])
+        for host_name, notes in mem.get("private_memory", {}).items():
+            if notes:
+                lines.append(f"{host_name} private memory (unknown to the other host):")
+                lines.extend(f"- {n}" for n in notes)
     auth = bible.get("conversational_authenticity", {})
     if auth:
         lines.extend(["", "Conversational authenticity:", f"- {auth.get('core_stance', '')}"])
