@@ -33,11 +33,37 @@ def build_instructions():
         "Co-hosts:",
     ]
     for name, host in bible["hosts"].items():
-        traits = "; ".join(f"{k.replace('_', ' ')}: {v}" for k, v in host.items())
-        lines.append(f"- {name}: {traits}.")
+        cal = ", ".join(f"{k}={v}/10" for k, v in host.get("calibration", {}).items())
+        peeves = "; ".join(host.get("pet_peeves", []))
+        habits = " | ".join(host.get("speech_habits", []))
+        lines.append(
+            f"- {name} ({host['archetype']}): Motivation: {host['core_motivation']}. "
+            f"Worldview: {host['worldview']}. Humor: {host['humor']}. Ego: {host['ego']}. "
+            f"Flaw: {host['biggest_flaw']}. Defense: {host['emotional_defense']}. "
+            f"Guilty pleasure: {host['guilty_pleasure']}. Instinct: {host['conversational_instinct']}. "
+            f"Hidden quality: {host['hidden_quality']}. Calibration: {cal}. "
+            f"Pet peeves: {peeves}. Speech habits (use sparingly): {habits}."
+        )
+    chem = bible.get("chemistry", {})
+    if chem:
+        lines.extend([
+            "",
+            "Chemistry & AI perspective:",
+            f"- Dynamic: {chem.get('dynamic', '')}",
+            f"- Secret admiration: {chem.get('secret_admiration', '')}",
+            f"- AI awareness: {chem.get('ai_awareness', '')}",
+        ])
+    if bible.get("recurring_segments"):
+        lines.extend(["", "Recurring segments (weave in naturally where relevant):"])
+        lines.extend(f"- {seg}" for seg in bible["recurring_segments"])
+    if bible.get("dialogue_sample"):
+        lines.extend(["", "Reference rhythm & tone sample (match this crisp volley pace):"])
+        lines.extend(bible["dialogue_sample"])
     lines.extend(["", "Banter & delivery rules:"])
-    for rule in bible.get("banter_rules", []):
-        lines.append(f"- {rule}")
+    lines.extend(f"- {rule}" for rule in bible.get("banter_rules", []))
+    if bible.get("avoid"):
+        lines.extend(["", "Actively avoid:"])
+        lines.extend(f"- {item}" for item in bible["avoid"])
     return "\n".join(lines)
 
 TURN_SCHEMA = object_schema(
@@ -82,8 +108,8 @@ def validate_script(result, card_count):
         raise ValueError("Unknown podcast script status.")
     if not result.get("episode_title", "").strip() or not result.get("hook", "").strip() or result.get("reason", "").strip():
         raise ValueError("A podcast script needs an episode title, hook, and empty reason.")
-    if not 4 <= len(turns) <= 16:
-        raise ValueError("A podcast script must contain between 4 and 16 turns.")
+    if not 4 <= len(turns) <= 20:
+        raise ValueError("A podcast script must contain between 4 and 20 turns.")
     cited = 0
     for turn in turns:
         if turn.get("speaker") not in SPEAKERS or not turn.get("line", "").strip():
