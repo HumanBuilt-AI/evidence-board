@@ -1,0 +1,97 @@
+{
+  "status": "script",
+  "episode_title": "PuppyGate: Who Asked for Lucy?",
+  "hook": "How much planning does it take to casually recognize a dog?",
+  "turns": [
+    {
+      "speaker": "Researcher",
+      "line": "My favorite word in PuppyGate is “like.” Teddi Mellencamp asked rescue employee John Blizzard to have Lucy there so she could say Lucy looked like Dorit Kemsley’s dog.",
+      "card_numbers": [
+        3
+      ]
+    },
+    {
+      "speaker": "Editor",
+      "line": "She wanted Dorit’s dog there so she could admire the resemblance. That’s an ambitious little “like.”",
+      "card_numbers": [
+        3
+      ]
+    },
+    {
+      "speaker": "Researcher",
+      "line": "Lisa Vanderpump showed that text to Dorit and Kyle. But watch who actually asks about Lucy in the premiere: John Sessa asks Kyle if she recognizes her.",
+      "card_numbers": [
+        2,
+        3
+      ]
+    },
+    {
+      "speaker": "Editor",
+      "line": "Kyle doesn’t. Lisa says they’re not discussing it. I’m more interested in what Teddi showed.",
+      "card_numbers": [
+        2,
+        3
+      ]
+    },
+    {
+      "speaker": "Researcher",
+      "line": "Same text thread, different sender. Teddi read out Blizzard’s description of conflicting instructions from Lisa and her husband, Ken.",
+      "card_numbers": [
+        3
+      ]
+    },
+    {
+      "speaker": "Editor",
+      "line": "Hang on. We get Teddi’s request in Teddi’s words. Do we get Lisa’s in Lisa’s?",
+      "card_numbers": [
+        3
+      ]
+    },
+    {
+      "speaker": "Researcher",
+      "line": "No. And Teddi told Entertainment Tonight she never discussed the plan with Lisa. She believed Lisa orchestrated it. Lisa denied involvement.",
+      "card_numbers": [
+        3,
+        4
+      ]
+    },
+    {
+      "speaker": "Editor",
+      "line": "Teddi was less tentative about her own motive. She said she went along because she was mad at Dorit.",
+      "card_numbers": [
+        4
+      ]
+    },
+    {
+      "speaker": "Researcher",
+      "line": "Then in 2021, Blizzard said Sessa repeatedly asked him to text Teddi.",
+      "card_numbers": [
+        4
+      ]
+    },
+    {
+      "speaker": "Editor",
+      "line": "Sessa. The one who asked Kyle about the dog. Okay, that part interests me.",
+      "card_numbers": [
+        2,
+        4
+      ]
+    },
+    {
+      "speaker": "Researcher",
+      "line": "Me too. But Blizzard’s account stops at who asked him. It doesn’t tell us whose idea this was.",
+      "card_numbers": [
+        4
+      ]
+    },
+    {
+      "speaker": "Editor",
+      "line": "Then keep Teddi arranging the resemblance. Cut Lisa giving the order. We don’t have that text.",
+      "card_numbers": [
+        3,
+        4
+      ]
+    }
+  ],
+  "reason": ""
+}
